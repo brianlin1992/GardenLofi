@@ -1,9 +1,9 @@
 # Lofi music system: design and build spec
 
-The plan for the Garden's music player, ambient sound mixer and presets, written to code from.
-Written 2026-12-10. Unity 6000.3.22f1, Windows standalone, Mono. Nothing here is built yet.
+The Garden's music player, ambient sound mixer and presets: the design, and how it is built.
+Written 2026-12-10, built the same day. Unity 6000.3.22f1, Windows standalone, Mono.
 
-Everything new goes in `Assets/_ChillLofi/Audio/`.
+Everything new is in `Assets/_ChillLofi/Audio/`. **Section 18 says what is built, what differs from this plan, and what is still open.** Section 19 explains how to run it with the demo audio.
 
 ---
 
@@ -33,28 +33,33 @@ Everything new goes in `Assets/_ChillLofi/Audio/`.
 ```
 Assets/_ChillLofi/Audio/
   MUSIC_SYSTEM.md                (this file)
-  Mixer/LofiAudioMixer.mixer
-  Data/                          ScriptableObject assets
-    LofiMusicLibrary.asset       the one library the game loads
+  Mixer/LofiAudioMixer.mixer     built by menu ChillLofi/Audio/Build Audio Mixer
+  Resources/LofiMusicLibrary.asset  the one library the game loads (Resources.Load)
+  Data/                          ScriptableObject assets, made by the library builder
     Tracks/Track_<id>.asset
     Moods/Mood_<id>.asset
     Ambient/Amb_<id>.asset
     Presets/Preset_<id>.asset
-  Music/<mood>/*.ogg|wav         source files for tracks
-  Ambient/Loops/*.wav            seamless ambient loops
-  Ambient/OneShots/*.wav         occasional bird calls, chimes, thunder
-  SFX/                           timer chimes, UI clicks for the player
+  Music/<moodId>/*.ogg|wav       source files for real tracks (empty for now)
+  Ambient/Loops/<id>.wav         seamless ambient loops (empty for now)
+  Ambient/OneShots/<id>_*.wav    one-shots for layer <id>: bird calls, chimes, thunder
+  SFX/chime*.wav                 the focus timer chime (none yet)
   Scripts/
-    Data/      LofiTrack.cs, LofiMood.cs, LofiAmbientLayer.cs, LofiPreset.cs, LofiMusicLibrary.cs
-    Core/      MusicPlayer.cs, MusicDeck.cs, MusicQueue.cs, AmbientMixer.cs, AmbientLayerPlayer.cs,
-               AudioVolumes.cs, PresetService.cs, UserMusicLibrary.cs, MusicBeat.cs
-    Timer/     FocusMusicDirector.cs, FocusPhase.cs
-    Save/      MusicSettings.cs
-    UI/        UIMusicPlayerDialog.cs, NowPlayingWidget.cs
+    Data/      LofiTrack, LofiMood, LofiAmbientLayer, LofiPreset (+ PresetData, AmbientLevel), LofiMusicLibrary
+    Core/      LofiAudio (starts everything, saves settings), MusicPlayer, MusicDeck (+ LofiTrackRef),
+               MusicQueue, AmbientMixer, AmbientLayerPlayer, AudioVolumes, PresetService (+ ILofiEnvironment),
+               UserMusicLibrary, MusicBeat, MusicUnlocks
+    Timer/     FocusPhase (+ FocusEvents), FocusMusicDirector
+    Save/      MusicSettings (+ PlaylistData, TimerMusicRules, MusicProgress, MusicPlayMode, MusicSwitchStyle)
+    UI/        LofiUI (uGUI helpers), NowPlayingWidget, UIMusicPlayerDialog, UIAudioSettingsDialog
   Editor/
     LofiAudioImportRules.cs      AssetPostprocessor that sets import settings by folder
-    LofiLibraryBuilder.cs        menu: scan Music/ and Ambient/, create or refresh the SO assets
+    LofiMixerBuilder.cs          menu: build the mixer (internal Unity API, by reflection)
+    LofiLibraryBuilder.cs        menus: apply import rules; scan the folders, create or refresh the SO assets
+    LofiMusicDialogBuilder.cs    menu: build the two UIMan dialog prefabs
 ```
+
+Demo audio lives outside this folder, in `Assets/_ChillLofi/Resources/BGM` and `/Ambience` (section 19).
 
 ---
 
@@ -67,6 +72,8 @@ An `AssetPostprocessor.OnPreprocessAudio` sets these by folder, so nobody has to
 | `Music/` | **Streaming** | Vorbis, quality 0.6–0.7 | **Off** | On | A 3-minute song decoded in memory is about 30 MB; streaming keeps roughly 200 KB per playing track |
 | `Ambient/Loops/` | Compressed In Memory | Vorbis 0.5 | On | On | Several play at once and loop forever; small and cheap to decode |
 | `Ambient/OneShots/`, `SFX/` | Decompress On Load | ADPCM or PCM | On | Off | Short and played instantly |
+| Demo: `_ChillLofi/Resources/BGM` | as `Music/` (files named `*sfx_rain*` as ambient loops) | | | | |
+| Demo: `_ChillLofi/Resources/Ambience` | as `Ambient/Loops/` | | | | |
 
 **Source files:**
 - Deliver **WAV** (or OGG) masters, never MP3, for anything that loops. MP3 adds silence at the start and end, so loops click. Unity re-encodes to Vorbis, which loops seamlessly.
@@ -218,13 +225,13 @@ public sealed class MusicQueue
     readonly System.Random rng = new();
     IReadOnlyList<string> source;
     Func<string, bool> isPlayable;      // unlocked, not hidden, file exists
-    public PlayMode Mode = PlayMode.ShuffleAll;
+    public MusicPlayMode Mode = MusicPlayMode.ShuffleAll;
 
     public void SetSource(IReadOnlyList<string> ids, Func<string, bool> playable) { source = ids; isPlayable = playable; bag.Clear(); }
 
     public string Next()
     {
-        if (Mode == PlayMode.RepeatOne && history.Count > 0) return history.Last.Value;
+        if (Mode == MusicPlayMode.RepeatOne && history.Count > 0) return history.Last.Value;
         if (bag.Count == 0) Refill();
         if (bag.Count == 0) return null;          // nothing playable
         string id = bag[0]; bag.RemoveAt(0);
@@ -235,7 +242,7 @@ public sealed class MusicQueue
     void Refill()
     {
         foreach (var id in source) if (isPlayable(id)) bag.Add(id);
-        if (Mode == PlayMode.InOrder) return;
+        if (Mode == MusicPlayMode.InOrder) return;
         for (int i = bag.Count - 1; i > 0; i--) { int j = rng.Next(i + 1); (bag[i], bag[j]) = (bag[j], bag[i]); }
         // keep the most recent tracks out of the first slots
         int guard = Mathf.Min(3, bag.Count / 2);
@@ -282,7 +289,7 @@ public class MusicPlayer : MonoBehaviour
     public void Seek(float seconds);
     public void SetPlaylist(string playlistId, bool startNow = true);
     public void PlayTrack(string trackId);      // jump to a track; the queue continues after it
-    public void SetMode(PlayMode mode);
+    public void SetMode(MusicPlayMode mode);
     public void SetExternalMusicMode(bool on);  // section 9
 }
 ```
@@ -444,7 +451,7 @@ Volumes (section 3) plus a new `MusicSettings Music = new()` field. Playlists, i
 public class MusicSettings
 {
     public string ActivePlaylistId = "mood:morning_dew";
-    public PlayMode Mode = PlayMode.ShuffleAll;
+    public MusicPlayMode Mode = MusicPlayMode.ShuffleAll;
     public float CrossfadeSeconds = 3f;
     public bool MusicOn = true;
     public bool ExternalMusicMode;
@@ -586,3 +593,82 @@ Measure with the Profiler's Audio module in a build. DSP CPU should stay under 2
 - [ ] Every track: WAV master, about −16 LUFS, BPM noted, licence written in `LicenseNote`, streamer-safe flag checked
 - [ ] Plan the first free track pack for about a month after launch
 - [ ] Soundtrack DLC later (needs the licence to allow selling it separately)
+
+---
+
+## 18. Build status (2026-12-10)
+
+All seven build steps have code. Tested in the editor through the Unity MCP; **not yet tested in a Windows build**.
+
+### What was checked, and the result
+| Check | Result |
+|---|---|
+| `MusicQueue`, 20 runs × 1,000 `Next()` on 10 tracks | 0 repeats within a bag, 0 recent tracks at the start of a new bag, 0 same-song-twice |
+| Favorites ×2, 50 runs × 1,200 | each favorite exactly twice per bag, never twice in a row |
+| Hidden tracks, `Previous`, `InOrder`, `RepeatOne`, empty playlist | all as specified (`Next` on an empty list returns null and the player pauses with a toast) |
+| Crossfade, recorded every frame | equal power: A² + B² stayed at 1.000 over 201 frames of a 3 s fade |
+| Preset *Rainy Greenhouse* | the playlist changed at the next song (the current one kept playing); rain and rain-on-glass faded in; changing a slider marks it modified (*) |
+| Focus timer through `FocusEvents` | Focus → No Beat, break → Afternoon Sun, Idle → the playlist from before; nothing changes with `FollowTimer` off |
+| External music mode | `VolMusic` −80 dB, decks paused, ambient kept playing; off again resumes at the slider's level |
+| Volumes | slider 0 → −80 dB, 0.5 → −6 dB, 0.7 → −3.1 dB |
+| Audio device reset (`AudioSettings.Reset`) | music resumed at the remembered position, all ambient loops restarted |
+| Save and resume | `settings.json` got the new volume fields and `Music`; the next Play Mode resumed the same song at 18.7 s (saved at 16.8 s), the same playlist and the 3 ambient layers |
+| UI | widget, music panel (Music and Presets tabs) and sound settings were checked in screenshots; the Ambient tab was not opened on screen |
+
+### Not tested yet
+- **A build:** music at 10 fps with the window unfocused, the `-musicCheck` log, clicks at crossfades by ear, CPU and memory against section 14.
+- **Imported music:** the folder `Documents/GardenLofi/Music` is created and scanned (0 songs), but no MP3/OGG/WAV file has been played from it. That includes the `streamAudio` + MP3 `clip.length` question in section 7.
+- Unplugging real headphones (only the simulated reset above was tested).
+
+### Where the build differs from the plan above
+- **Startup:** no scene object. `LofiAudio` creates a `LofiAudio` GameObject (DontDestroyOnLoad) after a scene listed in `LofiMusicLibrary.AutoStartScenes` (`Garden`) loads, and removes it when another scene loads. So the Garden scene file wasn't changed. Other scenes can call `LofiAudio.Ensure()`.
+- **The library** is at `Audio/Resources/LofiMusicLibrary.asset` and references the mixer, so there's nothing to wire in the scene.
+- **The enum is `MusicPlayMode`**, not `PlayMode`, which clashes with `UnityEngine.PlayMode`.
+- **Panels are UIMan dialogs**, built by the menu `ChillLofi/Audio/Build Music Dialogs` into `A1UIMan/Resources/Dialogs`:
+  - `UIMusicPlayerDialog`: tabs Music, Ambient and Presets, as in section 13. The prefab holds the frame (panel, title, close button, tabs, scroll list); rows are built in code. Open it with `UIMan.Instance.ShowDialog<UIMusicPlayerDialog>(tab)`.
+  - `UIAudioSettingsDialog`: the six volume sliders and the focus timer rules, with buttons to try the timer phases. The game has no main settings screen yet, so the sliders live here.
+- **Now-playing widget:** `NowPlayingWidget.Create` is called from `GardenHUD.Build`, under the mystery box (380 × 132, its own canvas). Its "Vol" button opens the sound settings and "♫ Music" opens the music panel. `GardenHUD` also shows `MusicPlayer.OnToast` messages.
+- **Extras:** a "Favorites ×2" toggle (`MusicSettings.WeightFavorites`). Back to Idle restores the playlist that was on before the timer started.
+- **`SaveSetting`:** `UpdateToGame()` calls `AudioVolumes.ApplyAll`. AudioControl's Voice and SFX sources are set to 1 and routed into the mixer only when an `AudioControl` exists in the scene; the Garden has none. Without the mixer route (RoomEditor), the old per-source volumes still apply. `RefreshCurrent()` skips reading AudioControl once the mixer is routed.
+- **Positive `GainDb` is capped:** `AudioSource.volume` can't go above 1, so a + gain only shows once the fade is below 1/gain. Use negative corrections, or turn the master down.
+
+### Still open
+- **Keyboard media keys** (section 13): the Input System has no media-key controls, so these would need a native hook. Not done.
+- **Side-chain ducking under her voice** (section 3, phase 2). Not done.
+- **Timer chime:** no clip yet. Put `chime*.wav` in `Audio/SFX/` and rebuild the library; the duck and the rule already work.
+- **Weather and time of day:** presets call `PresetService.Environment` (`ILofiEnvironment`), which nothing implements, because the garden has no weather or day cycle yet. `AmbientMixer.OnWeatherChanged("rain")` is ready for when it does.
+- **The companion hook** is just `MusicPlayer.OnTrackStarted` (no companion system yet). `MusicBeat` writes `_LofiBeat`, but no shader reads it yet.
+- **Dialog look:** UIMan dialogs let the garden show through the panel (the existing Timers dialog does the same).
+- **Wiring:** nothing calls `MusicUnlocks.Unlock` or `MusicBeat.LowPower` yet.
+
+---
+
+## 19. Running it with the demo audio
+
+The demo uses the files in `Assets/_ChillLofi/Resources/` (not licensed for this game: every demo track has `StreamerSafe = false` and a licence note saying to replace it).
+
+1. **Menu `ChillLofi/Audio/Build Music Library`.** This builds the mixer if it's missing, applies the import rules and scans the folders. The first run re-encoded all ~85 demo files to Vorbis streaming, which took several minutes.
+2. **Menu `ChillLofi/Audio/Build Music Dialogs`** (only needed again if the dialog frames change).
+3. Open `Garden/Scenes/Garden.unity` and press Play. Music starts with the saved playlist (first time: *Morning Dew*).
+
+**How the demo was sorted** (`LofiLibraryBuilder.DemoRules`, by file name; the first match wins):
+
+| Mood | Tracks | Examples |
+|---|---|---|
+| Morning Dew | 7 | home, main menu, beach, chapter 1–2 menus |
+| Afternoon Sun | 14 | dim sum shop, hotpot, Shanghai, TV station, chill battle |
+| Rainy Greenhouse | 5 | Yunnan forest, Jiangnan, chapter 3–4 menus |
+| Night Garden | 7 | dark, dark forest, tomb, chapter 5–6 menus |
+| No Beat | 6 | elegant, museum, cloud, Tibet |
+| Lively (demo) | 42 | every boss, battle and comic theme, kept out of the calm moods |
+
+**Ambient layers:** `rain` (Rain Ambience), `forest` (Forest Ambience, shown as "Forest birds") and `rain_window` (`916630_sfx_rain_bg` from the BGM folder, "Rain on the glass"). There are no one-shots in the demo.
+
+**Real content later:** put tracks in `Audio/Music/<moodId>/` and loops in `Audio/Ambient/Loops/<id>.wav`, then run the builder again. Existing assets keep the fields you edited by hand. To drop the demo, delete the demo `Track_`/`Amb_` assets and the `demo_lively` mood, or remove the files from `Resources/BGM`, then rebuild.
+
+**Useful calls from `Unity_RunCommand` in Play Mode:**
+- `MusicPlayer.Instance.Next()`, `.Current`, `.Position`
+- `PresetService.Apply("rainy_greenhouse")`
+- `FocusEvents.Set(FocusPhase.Focus)`
+- `AmbientMixer.Instance.SetLevel("rain", 0.6f)`
+- `UIMan.Instance.ShowDialog<UIMusicPlayerDialog>(1)`

@@ -53,6 +53,8 @@ public class SaveData
     public Dictionary<string, int> RoomEditorItemCount = new Dictionary<string, int>();
     /// <summary>Garden scene: the island, its pot and the tile stack.</summary>
     public GardenSaveData Garden = new GardenSaveData();
+    /// <summary>Music: unlocked tracks and ambient layers (MusicUnlocks).</summary>
+    public MusicProgress Music = new MusicProgress();
     #endregion
 
     #region Progress flags

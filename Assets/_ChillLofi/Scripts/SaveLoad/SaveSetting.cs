@@ -15,6 +15,12 @@ public class SaveSetting
     public float volumeMusic = 0.7f;
     public float volumeSFX = 1f;
     public float volumeVoice = 1f;
+    /// <summary>Lofi audio mixer (AudioVolumes): Master scales everything; Ambient and UI are the garden's own groups.</summary>
+    public float volumeMaster = 1f;
+    public float volumeAmbient = 0.8f;
+    public float volumeUI = 0.8f;
+    /// <summary>Music player, ambient mix, playlists, presets and timer rules (personal, tied to this PC).</summary>
+    public MusicSettings Music = new MusicSettings();
     public int language;
     public int voiceLang;
     public int lastSlotIndex = 1;
@@ -29,7 +35,8 @@ public class SaveSetting
         if (localize != null)
             language = (int)localize.language;
 
-        var audio = UnityEngine.Object.FindFirstObjectByType<AudioControl>();
+        // Once the lofi mixer owns volume, AudioControl's sources sit at 1: don't read them back.
+        var audio = AudioVolumes.RoutesAudioControl ? null : UnityEngine.Object.FindFirstObjectByType<AudioControl>();
         if (audio != null)
         {
             volumeMusic = GetVolume(audio, "BGM", volumeMusic);
@@ -42,11 +49,20 @@ public class SaveSetting
     public void UpdateToGame()
     {
         LocalizeManager.ChangeLanguage(language);
+        if (Music == null) Music = new MusicSettings();
+        AudioVolumes.ApplyAll(this);
 
         // FindFirstObjectByType, not AudioControl.Instance: Instance would create an empty AudioControl
         var audio = UnityEngine.Object.FindFirstObjectByType<AudioControl>();
         if (audio == null)
             return;
+        if (AudioVolumes.RoutesAudioControl)
+        {
+            // The mixer is the only volume control for Voice and SFX; AudioControl's BGM isn't routed.
+            SetVolume(audio, "BGM", volumeMusic);
+            foreach (var g in new[] { "SFX", "SFXUnique", "SFXBattle", "Voice", "VoiceBG" }) SetVolume(audio, g, 1f);
+            return;
+        }
         SetVolume(audio, "BGM", volumeMusic);
         SetVolume(audio, "SFX", volumeSFX);
         SetVolume(audio, "SFXUnique", volumeSFX);
@@ -60,6 +76,9 @@ public class SaveSetting
         volumeMusic = 0.7f;
         volumeSFX = 1f;
         volumeVoice = 1f;
+        volumeMaster = 1f;
+        volumeAmbient = 0.8f;
+        volumeUI = 0.8f;
         lastSlotIndex = 1;
         language = (int)LanguageFromSystem(Application.systemLanguage);
     }
@@ -69,11 +88,15 @@ public class SaveSetting
         volumeMusic = 0.7f;
         volumeSFX = 1f;
         volumeVoice = 1f;
+        volumeMaster = 1f;
+        volumeAmbient = 0.8f;
+        volumeUI = 0.8f;
         UpdateToGame();
     }
 
     public void MuteVolume()
     {
+        volumeMaster = 0;
         volumeMusic = 0;
         volumeSFX = 0;
         volumeVoice = 0;

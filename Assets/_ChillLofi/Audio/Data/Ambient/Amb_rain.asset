@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb927a04421bae84d87f1302201c50d1, type: 3}
+  m_Name: Amb_rain
+  m_EditorClassIdentifier: Assembly-CSharp::LofiAmbientLayer
+  Id: rain
+  DisplayName: Rain
+  Icon: {fileID: 0}
+  Loop: {fileID: 8300000, guid: d4a4e1176f6389545a123a40d3142b2c, type: 3}
+  OneShots: []
+  OneShotInterval: {x: 8, y: 30}
+  OneShotVolume: {x: 0.4, y: 0.9}
+  StereoSpread: 0.6
+  DefaultVolume: 0.5
+  UnlockId: 

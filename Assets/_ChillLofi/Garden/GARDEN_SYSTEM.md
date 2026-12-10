@@ -29,9 +29,10 @@ Everything lives in `Assets/_ChillLofi/Garden/`. Nothing here is committed to gi
 ## 2. Scene and entry point
 
 - **Scene:** `Garden/Scenes/Garden.unity`. It's the only enabled scene in Build Settings; the build output is `F:\UnityProjects\ChillLofi\Builds\GardenLofi.exe`.
-- **Scene builder:** menu `ChillLofi/Garden/Create Garden Scene` (`Editor/GardenSceneBuilder.cs`) creates it: isometric camera, warm light, ModulesContainer, `GardenDesigner` and HUD. It overwrites the scene file.
+- **Scene builder:** menu `ChillLofi/Garden/Create Garden Scene` (`Editor/GardenSceneBuilder.cs`) creates it: isometric camera, warm light, ModulesContainer and `GardenDesigner` (the HUD comes from the UIMan screen). It overwrites the scene file.
 - **Camera:** orthographic isometric, Pitch 35, Yaw 45, Distance 30, Zoom 4 (`GardenCamera`).
 - **Components added by `GardenDesigner.Awake`:** `GardenPerformance`, `GardenBaker`, and `GardenVisitors` (when `VisitorCount > 0`).
+- **HUD:** at the end of `GardenDesigner.Start` the designer calls `UIMan.Instance.ShowScreen<UIMainGameplayScreen>(designer)`. UIMan loads the prefab asynchronously the first time. When the garden is destroyed, the designer unbinds the HUD and hides the screen, because UIMan outlives the scene. The Garden scene has no HUD object of its own.
 
 ## 3. File map
 
@@ -45,7 +46,8 @@ Everything lives in `Assets/_ChillLofi/Garden/`. Nothing here is committed to gi
 | `GardenClock.cs` | UTC time plus a saved offset. Timers store end times, so growth continues while the game is closed; the cheat moves the offset. |
 | `GardenCatalog.cs` | Every prefab under `Resources/GardenModules`, looked up by id. |
 | `GardenSaveData.cs` | Plain save data inside the project's `SaveData.Garden` (`Assets/_ChillLofi/Scripts/SaveLoad/SaveData.cs`). `CurrentVersion = 2`: older saves are rebuilt with the starter island. |
-| `GardenHUD.cs` | HUD built in code: stats (comfort, pot coins), tile stack, catalog bar (demo: free to place), selected item card, toasts, controls hint, mystery box button, cheat and Timers buttons. |
+| `UIMainGameplayScreen.cs` | The UIMan screen that holds the HUD. Prefab `A1UIMan/Resources/Screens/UIMainGameplayScreen` (a full-screen rect with CanvasGroup, `GardenHUD` and this script), made by menu `ChillLofi/Garden/Build Main Gameplay Screen`. `OnShow(designer)` calls `GardenHUD.Bind`; `OnHide` calls `Unbind`. `UIMainGameplayScreen.Current` is the loaded instance. |
+| `GardenHUD.cs` | The HUD, built in code as children of the screen (no canvas of its own; UIMan's overlay canvas, reference 1920x1080 matched by height, scales it, and UIMan dialogs draw above it): stats (comfort, pot coins), tile stack, catalog bar (demo: free to place), selected item card, toasts, guide, controls hint, mystery box button, cheat and Timers buttons. Panels are built on the first `Bind`; later binds only re-subscribe to the designer's events. |
 | `UIGardenTimersDialog.cs` | UIMan dialog listing every countdown. Prefab `A1UIMan/Resources/Dialogs/UIGardenTimersDialog`, made by menu `ChillLofi/Garden/Build Timers Dialog`. |
 | `GardenThumbnails.cs` | Renders the HUD icons once, with a temporary camera far below the island. |
 | `GardenTint.cs` | Recolours "petal" submeshes, so one flower model serves every species. |
@@ -59,7 +61,7 @@ Everything lives in `Assets/_ChillLofi/Garden/`. Nothing here is committed to gi
 | `FormaGlbImporter.cs` | Scripted importer for `.formaglb` (Forma's binary glTF, renamed so it doesn't clash with other glTF packages). Bakes all nodes into one mesh with one submesh per material, using URP Lit; no textures. |
 | `GardenPrefabBuilder.cs` | Menu `ChillLofi/Garden/Build Module Prefabs`. Turns `Models/*.formaglb` into prefabs under `Resources/GardenModules/{Core,Items,Plants,Tiles}` from the `Specs` table and the `Flowers` species list. It rebuilds prefabs in place, so it's safe to run again. |
 | `GardenSceneBuilder.cs` | Creates the scene (see above). |
-| `GardenDialogBuilder.cs` | Builds the Timers dialog prefab. |
+| `GardenDialogBuilder.cs` | Builds the Timers dialog prefab and the `UIMainGameplayScreen` prefab. |
 | `GardenBakerMenu.cs` | Menu toggle `ChillLofi/Garden/Scene View Shows Billboards`. |
 
 ### Assets
@@ -137,6 +139,8 @@ The view is orthographic, so a picture taken from the camera's exact angle match
 **Anything that moves:** let it drop to 3D while it moves (the baker detects moving transforms), or implement `IAnimatedBillboard` for looping animation that should stay baked.
 
 **Runtime materials:** `new Material(UnlitTemplate(false/true))`, never `Shader.Find`.
+
+**HUD changes:** add panels in `GardenHUD.Build()` (parent them to `root`, the screen). New UIMan dialogs go in `A1UIMan/Resources/Dialogs`, built from code like `GardenDialogBuilder`; dialogs draw above the gameplay screen automatically.
 
 ## 8. Open items and ideas
 

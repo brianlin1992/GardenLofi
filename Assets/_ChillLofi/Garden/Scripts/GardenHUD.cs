@@ -96,6 +96,7 @@ public class GardenHUD : MonoBehaviour
         Designer.OnStateChanged += Refresh;
         Designer.OnSelectionChanged += ShowSelected;
         Designer.OnToast += Toast;
+        MusicPlayer.OnToast += Toast;
         GardenDesigner.OnPlayerAction += OnPlayerAction;
         guideShownStep = -1;
         ShowGuideStep(Designer.GuideStep);
@@ -107,6 +108,7 @@ public class GardenHUD : MonoBehaviour
     public void Unbind()
     {
         GardenDesigner.OnPlayerAction -= OnPlayerAction;
+        MusicPlayer.OnToast -= Toast;
         if (Designer == null) return;
         Designer.OnStateChanged -= Refresh;
         Designer.OnSelectionChanged -= ShowSelected;
@@ -175,6 +177,9 @@ public class GardenHUD : MonoBehaviour
         boxIcon.texture = GardenThumbnails.Get(GardenCatalog.Get("MysteryBox"));
         boxIcon.raycastTarget = false;
         boxText = MakeText(boxRt, "Text", "", 20, Cream, TextAnchor.MiddleLeft, new Vector2(96, 0), new Vector2(236, 84), centreY: true);
+
+        // Music: now-playing strip under the mystery box (its own canvas; opens the music and sound dialogs)
+        NowPlayingWidget.Create(root, new Vector2(24, -264));
 
         // Tile stack, right
         var stack = MakePanel(root, "TileStack", new Vector2(1, 0.5f), new Vector2(-24, 40), new Vector2(150, 560));

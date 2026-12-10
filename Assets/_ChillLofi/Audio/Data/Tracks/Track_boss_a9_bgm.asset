@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff2d4b3ddb746d94cb6f2f4809d25e6c, type: 3}
+  m_Name: Track_boss_a9_bgm
+  m_EditorClassIdentifier: Assembly-CSharp::LofiTrack
+  Id: boss_a9_bgm
+  Title: BOSS A9
+  Artist: Demo track
+  Clip: {fileID: 8300000, guid: 28d8f137010f3d644a9df632639b4eee, type: 3}
+  MoodIds:
+  - demo_lively
+  Energy: 0.9
+  HasBeat: 1
+  Bpm: 120
+  GainDb: 0
+  StreamerSafe: 0
+  UnlockId: 
+  LicenseNote: 'DEMO placeholder from _ChillLofi/Resources. Not licensed for this
+    game: replace before release.'

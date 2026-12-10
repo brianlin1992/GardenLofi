@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7e683ca1e1cedf408b583143772da9a, type: 3}
+  m_Name: Mood_morning_dew
+  m_EditorClassIdentifier: Assembly-CSharp::LofiMood
+  Id: morning_dew
+  DisplayName: Morning Dew
+  Icon: {fileID: 0}
+  Tint: {r: 0.75, g: 0.9, b: 1, a: 1}
+  SuggestedAmbientPresetId: morning_study
