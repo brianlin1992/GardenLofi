@@ -72,8 +72,7 @@ public static class GardenSceneBuilder
         var designer = garden.AddComponent<GardenDesigner>();
         designer.ModulesContainer = container.transform;
         designer.Cam = cam;
-        var hud = garden.AddComponent<GardenHUD>();
-        hud.Designer = designer;
+        // The HUD is UIMainGameplayScreen (a UIMan prefab), shown by the designer on start.
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         AddToBuildSettings(ScenePath);

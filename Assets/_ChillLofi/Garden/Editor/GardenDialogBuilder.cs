@@ -4,8 +4,10 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Builds the UIMan prefab for <see cref="UIGardenTimersDialog"/> in UIMan's dialog folder
-/// (A1UIMan/Resources/Dialogs, see UIManConfig). Menu: ChillLofi/Garden/Build Timers Dialog.
+/// Builds the garden's UIMan prefabs: <see cref="UIGardenTimersDialog"/> in UIMan's dialog folder
+/// (A1UIMan/Resources/Dialogs, menu ChillLofi/Garden/Build Timers Dialog) and <see cref="UIMainGameplayScreen"/>
+/// in its screen folder (A1UIMan/Resources/Screens, menu ChillLofi/Garden/Build Main Gameplay Screen).
+/// See UIManConfig for the folders.
 /// </summary>
 public static class GardenDialogBuilder
 {
@@ -78,6 +80,35 @@ public static class GardenDialogBuilder
             dialog.EmptyText = Label(panel, "Empty", "Nothing is counting down.\nPlant some seeds!", 22, Cream, TextAnchor.MiddleCenter,
                 new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(600, 80), font);
 
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            Debug.Log($"[Garden] Built {path}");
+        }
+        finally
+        {
+            Object.DestroyImmediate(root);
+        }
+    }
+
+    const string ScreenFolder = "Assets/A1UIMan/Resources/Screens";
+
+    /// <summary>
+    /// Builds the UIMan prefab for <see cref="UIMainGameplayScreen"/> in UIMan's screen folder: a full-screen
+    /// rect with the screen and <see cref="GardenHUD"/>, which builds the HUD panels under it at runtime.
+    /// </summary>
+    [MenuItem("ChillLofi/Garden/Build Main Gameplay Screen")]
+    public static void BuildMainGameplayScreen()
+    {
+        Directory.CreateDirectory(ScreenFolder);
+        string path = $"{ScreenFolder}/{nameof(UIMainGameplayScreen)}.prefab";
+        var root = new GameObject(nameof(UIMainGameplayScreen), typeof(RectTransform), typeof(CanvasGroup));
+        try
+        {
+            var rt = (RectTransform)root.transform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            root.AddComponent<GardenHUD>();
+            root.AddComponent<UIMainGameplayScreen>();
             PrefabUtility.SaveAsPrefabAsset(root, path);
             Debug.Log($"[Garden] Built {path}");
         }

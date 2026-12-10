@@ -142,6 +142,7 @@ public class GardenDesigner : MonoBehaviour
     void Awake()
     {
         Instance = this;
+        applicationQuitting = false;
         if (Cam == null) Cam = Camera.main;
         if (GetComponent<GardenPerformance>() == null) gameObject.AddComponent<GardenPerformance>();
         if (GetComponent<GardenBaker>() == null) gameObject.AddComponent<GardenBaker>();
@@ -159,6 +160,24 @@ public class GardenDesigner : MonoBehaviour
     {
         SaveLoad.OnBeforeSave -= WriteSave;
         if (Instance == this) Instance = null;
+        // The HUD screen lives in UIMan, which outlives this scene: detach it and take it down.
+        var screen = UIMainGameplayScreen.Current;
+        if (screen != null && !applicationQuitting)
+        {
+            screen.Hud.Unbind();
+            try { UnuGames.UIMan.Instance.HideScreen<UIMainGameplayScreen>(); }
+            catch (Exception e) { Debug.LogWarning($"[Garden] Could not hide the gameplay screen: {e.Message}"); }
+        }
+    }
+
+    static bool applicationQuitting;
+    void OnApplicationQuit() => applicationQuitting = true;
+
+    /// <summary>Shows the HUD (UIMainGameplayScreen). UIMan loads the prefab asynchronously on first use.</summary>
+    void ShowHud()
+    {
+        try { UnuGames.UIMan.Instance.ShowScreen<UIMainGameplayScreen>(this); }
+        catch (Exception e) { Debug.LogError($"[Garden] Could not show UIMainGameplayScreen: {e}"); }
     }
 
     void Start()
@@ -179,6 +198,7 @@ public class GardenDesigner : MonoBehaviour
         RefreshWorld();
         coinTimer = CoinInterval;
         if (VisitorCount > 0) gameObject.AddComponent<GardenVisitors>().Count = VisitorCount;
+        ShowHud();
     }
 
     void Update()

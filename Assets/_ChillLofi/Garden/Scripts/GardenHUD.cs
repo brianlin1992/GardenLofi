@@ -6,9 +6,10 @@ using UnityEngine.UI;
 using UnuGames;
 
 /// <summary>
-/// Screen-space HUD for the garden, built in code so the scene needs no UI prefabs:
-/// stats (comfort, pot coins), the tile stack, a catalog bar with every decoration (demo: free to place),
-/// the selected item card, toasts and a controls hint.
+/// The garden HUD, built in code as children of <see cref="UIMainGameplayScreen"/> (this component sits on
+/// the screen prefab): stats (comfort, pot coins), the tile stack, a catalog bar with every decoration
+/// (demo: free to place), the selected item card, toasts, the guide and a controls hint.
+/// The screen calls <see cref="Bind"/> when shown and <see cref="Unbind"/> when hidden.
 /// </summary>
 public class GardenHUD : MonoBehaviour
 {
@@ -76,32 +77,45 @@ public class GardenHUD : MonoBehaviour
     static readonly Color LabelPanel = new Color(0.22f, 0.15f, 0.1f, 0.82f);
     static readonly Color LabelReady = new Color(0.85f, 0.55f, 0.12f, 0.92f);
 
-    void Start()
+    bool built;
+
+    /// <summary>Attach to a garden: builds the panels the first time, then follows the designer's events.</summary>
+    public void Bind(GardenDesigner designer)
     {
-        if (Designer == null) Designer = GardenDesigner.Instance;
-        font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        // UIMan brings its own EventSystem; create it first so there is only one
-        try { var _ = UIMan.Instance; }
-        catch (System.Exception e) { Debug.LogWarning($"[Garden] UIMan not available: {e.Message}"); }
-        EnsureEventSystem();
-        Build();
+        if (designer == null) return;
+        if (Designer == designer && built) return;
+        Unbind();
+        Designer = designer;
+        if (!built)
+        {
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            EnsureEventSystem(); // UIMan normally brings one
+            Build();
+            built = true;
+        }
         Designer.OnStateChanged += Refresh;
         Designer.OnSelectionChanged += ShowSelected;
         Designer.OnToast += Toast;
         GardenDesigner.OnPlayerAction += OnPlayerAction;
+        guideShownStep = -1;
         ShowGuideStep(Designer.GuideStep);
         Refresh();
         ShowSelected(null);
     }
 
-    void OnDestroy()
+    /// <summary>Stop following the garden (it closed, or the screen was hidden).</summary>
+    public void Unbind()
     {
+        GardenDesigner.OnPlayerAction -= OnPlayerAction;
         if (Designer == null) return;
         Designer.OnStateChanged -= Refresh;
         Designer.OnSelectionChanged -= ShowSelected;
         Designer.OnToast -= Toast;
-        GardenDesigner.OnPlayerAction -= OnPlayerAction;
+        Designer = null;
+        shown = null;
     }
+
+    void OnDestroy() => Unbind();
 
     static void EnsureEventSystem()
     {
@@ -120,16 +134,9 @@ public class GardenHUD : MonoBehaviour
 
     void Build()
     {
-        var canvasGo = new GameObject("GardenHUD", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        canvasGo.transform.SetParent(transform, false);
-        var canvas = canvasGo.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 5; // under UIMan dialogs (UIMan canvas uses 10)
-        var scaler = canvasGo.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920, 1080);
-        scaler.matchWidthOrHeight = 0.5f;
-        root = (RectTransform)canvasGo.transform;
+        // Everything goes under the screen itself: UIMan's canvas (1920x1080 reference) scales it, and
+        // its dialogs draw above it.
+        root = (RectTransform)transform;
 
         // Labels go first, under every panel. They move every frame, so they get a nested canvas of
         // their own: only it rebuilds, not the panels and catalog. No raycaster: labels aren't clickable.
