@@ -5,9 +5,17 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 0
+    path: Assets/Exoa/HomeDesigner/Scenes/HomeDesigner.unity
+    guid: 00000000000000000000000000000000
+  - enabled: 1
+    path: Assets/_ChillLofi/Garden/Scenes/Garden.unity
+    guid: 00fd98fb33ed08040b871baff838eed4
   m_configObjects:
+    addressableimportsettings: {fileID: 11400000, guid: 72f6309916143404996d5c4e16d00426, type: 2}
+    com.unity.addressableassets: {fileID: 11400000, guid: 224e794a7c19db34fa5e279721d440b7, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

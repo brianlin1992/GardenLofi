@@ -1,0 +1,171 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7819003432090904216
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7301429693250229456}
+  - component: {fileID: 7719595899598768648}
+  - component: {fileID: 8615631453269858526}
+  - component: {fileID: 6381356193752515958}
+  m_Layer: 16
+  m_Name: CactusPot
+  m_TagString: Module
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7301429693250229456
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7819003432090904216}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5281547014687667192}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &7719595899598768648
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7819003432090904216}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.42, y: 0.6730708, z: 0.42}
+  m_Center: {x: 0, y: 0.3365354, z: 0}
+--- !u!114 &8615631453269858526
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7819003432090904216}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43bc887efb35ed548bbc865bb6d5fd47, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Exoa.Designer.ModuleController
+  isGhost: 0
+  snapOnGrid: 1
+  isGroundTile: 0
+  isCeilTile: 0
+  ignoreOtherModuleColliders: 0
+  initRotation: {x: 0, y: 0, z: 0}
+--- !u!114 &6381356193752515958
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7819003432090904216}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6156ae6570fe1254aa7bbc22c3972d70, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GardenItem
+  Id: CactusPot
+  Kind: 1
+  DisplayName: Potted cactus
+  Comfort: 2
+  RequiredTile: 
+  LovesNeighbours: []
+  LightRadius: 0
+  PotWeight: 1
+  Interaction: 2
+  CoinsOnTop: 0
+  GrowsInto: 
+  Cooldown: 45
+  Drops: []
+  Cell: {x: 0, y: 0}
+  Level: 0
+  Turns: 0
+  LightOn: 1
+--- !u!1001 &2206743659340029405
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 7301429693250229456}
+    m_Modifications:
+    - target: {fileID: 2264277545567636746, guid: 4a27a75dba2c1354a8865cecd7931c56, type: 3}
+      propertyPath: m_Name
+      value: Model
+      objectReference: {fileID: 0}
+    - target: {fileID: 2264277545567636746, guid: 4a27a75dba2c1354a8865cecd7931c56, type: 3}
+      propertyPath: m_Layer
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 6328752286960283173, guid: 4a27a75dba2c1354a8865cecd7931c56, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6328752286960283173, guid: 4a27a75dba2c1354a8865cecd7931c56, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6328752286960283173, guid: 4a27a75dba2c1354a8865cecd7931c56, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6328752286960283173, guid: 4a27a75dba2c1354a8865cecd7931c56, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6328752286960283173, guid: 4a27a75dba2c1354a8865cecd7931c56, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6328752286960283173, guid: 4a27a75dba2c1354a8865cecd7931c56, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6328752286960283173, guid: 4a27a75dba2c1354a8865cecd7931c56, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6328752286960283173, guid: 4a27a75dba2c1354a8865cecd7931c56, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6328752286960283173, guid: 4a27a75dba2c1354a8865cecd7931c56, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6328752286960283173, guid: 4a27a75dba2c1354a8865cecd7931c56, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: -9137962142385034750, guid: 4a27a75dba2c1354a8865cecd7931c56, type: 3}
+--- !u!4 &5281547014687667192 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6328752286960283173, guid: 4a27a75dba2c1354a8865cecd7931c56, type: 3}
+  m_PrefabInstance: {fileID: 2206743659340029405}
+  m_PrefabAsset: {fileID: 0}

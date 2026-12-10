@@ -1,0 +1,171 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5703604799650848740
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 414051368853470924}
+  - component: {fileID: 4802803107332330933}
+  - component: {fileID: 3414024660563900009}
+  - component: {fileID: 6798713408594498961}
+  m_Layer: 16
+  m_Name: Weathervane
+  m_TagString: Module
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &414051368853470924
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5703604799650848740}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7786894967045972007}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &4802803107332330933
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5703604799650848740}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.45999998, y: 0.7930708, z: 0.3}
+  m_Center: {x: 0, y: 0.3965354, z: 0}
+--- !u!114 &3414024660563900009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5703604799650848740}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43bc887efb35ed548bbc865bb6d5fd47, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Exoa.Designer.ModuleController
+  isGhost: 0
+  snapOnGrid: 1
+  isGroundTile: 0
+  isCeilTile: 0
+  ignoreOtherModuleColliders: 0
+  initRotation: {x: 0, y: 0, z: 0}
+--- !u!114 &6798713408594498961
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5703604799650848740}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6156ae6570fe1254aa7bbc22c3972d70, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GardenItem
+  Id: Weathervane
+  Kind: 1
+  DisplayName: Weathervane
+  Comfort: 2
+  RequiredTile: 
+  LovesNeighbours: []
+  LightRadius: 0
+  PotWeight: 0.6
+  Interaction: 1
+  CoinsOnTop: 0
+  GrowsInto: 
+  Cooldown: 45
+  Drops: []
+  Cell: {x: 0, y: 0}
+  Level: 0
+  Turns: 0
+  LightOn: 1
+--- !u!1001 &5328887120534819212
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 414051368853470924}
+    m_Modifications:
+    - target: {fileID: -6492896344113630805, guid: ac2f916ed920f1e458fe5be41f89488f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -6492896344113630805, guid: ac2f916ed920f1e458fe5be41f89488f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -6492896344113630805, guid: ac2f916ed920f1e458fe5be41f89488f, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -6492896344113630805, guid: ac2f916ed920f1e458fe5be41f89488f, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -6492896344113630805, guid: ac2f916ed920f1e458fe5be41f89488f, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -6492896344113630805, guid: ac2f916ed920f1e458fe5be41f89488f, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -6492896344113630805, guid: ac2f916ed920f1e458fe5be41f89488f, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -6492896344113630805, guid: ac2f916ed920f1e458fe5be41f89488f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -6492896344113630805, guid: ac2f916ed920f1e458fe5be41f89488f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -6492896344113630805, guid: ac2f916ed920f1e458fe5be41f89488f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3634740867587368557, guid: ac2f916ed920f1e458fe5be41f89488f, type: 3}
+      propertyPath: m_Name
+      value: Model
+      objectReference: {fileID: 0}
+    - target: {fileID: -3634740867587368557, guid: ac2f916ed920f1e458fe5be41f89488f, type: 3}
+      propertyPath: m_Layer
+      value: 16
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: -9137962142385034750, guid: ac2f916ed920f1e458fe5be41f89488f, type: 3}
+--- !u!4 &7786894967045972007 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -6492896344113630805, guid: ac2f916ed920f1e458fe5be41f89488f, type: 3}
+  m_PrefabInstance: {fileID: 5328887120534819212}
+  m_PrefabAsset: {fileID: 0}

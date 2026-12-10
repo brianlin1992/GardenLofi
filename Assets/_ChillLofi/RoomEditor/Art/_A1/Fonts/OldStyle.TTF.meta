@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: dde4a879d4699f145afbd937a6c3cad6
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - Yakow BRUSH
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: ddd11d446d7b7744e84f1823f20c709f, type: 3}
+  - {fileID: 12800000, guid: d9cf564a7b772b842a6c015647a59385, type: 3}
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

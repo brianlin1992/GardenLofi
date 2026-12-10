@@ -1,0 +1,393 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Graphics
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Graphics
+  m_GUID: cdbb39bc93ec23c44bb3afab7f4efe01
+  m_SerializeEntries:
+  - m_GUID: 01c94e745ea7baf45a0a45d7403097a9
+    m_Address: Kitchen_C_05
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 02e866c57d8386a42a55aa079fa56f9f
+    m_Address: Fireplace_10
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 049a41125b7b92245a0dc07a40eb767a
+    m_Address: SitPillow
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 04b130483c4b21641a2daef0def1c463
+    m_Address: Kitchen_A_07
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0cd13fd494a34984f9ee1eec1e1d8c91
+    m_Address: Plants_23
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0d74291f796da4f45bf979425ee53962
+    m_Address: Washing_Machine_01
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 13fbd6eca1286fc429849143e7aa0087
+    m_Address: Carpet_04
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 19d415397128fdf438dd4bfe70ae4acc
+    m_Address: Couch_11
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 20995b6285c7ed74da7cdec820a6da78
+    m_Address: Couch_12
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2363f76560ca0cd42aefe1e598c595c7
+    m_Address: Bed_05
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 25d9e804df0335a478bb6d05780a1921
+    m_Address: FlowerTraySet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 26a7415fe24880d4893f82a06bdec084
+    m_Address: Bath_Mirror_05
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2af14c74c26810b4a950220ba7a83f99
+    m_Address: Computer_01
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3370554bb6d81464db4d49b35a8ba0d3
+    m_Address: Kitchen_B_10
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 35004be785ce9434db478a483acec24b
+    m_Address: Kettle
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3fb83bb4339ead848b1420c3dee862b7
+    m_Address: BonsaiPot
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 41887671b41cb9e4b8825471441496b8
+    m_Address: TV_Stand_04
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4574841e4490eae43a1841ae2c5a0611
+    m_Address: Couch_16
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4a96fea2694941d408e6f602f242c05a
+    m_Address: Kitchen_Table_10
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4cd8e020a2b02f941a425ef4c5769368
+    m_Address: TeaSet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4fedc01a0771f5b4ca8783c775d55309
+    m_Address: Plants_18
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 51c7b31cdce7e614cac187cad507c01b
+    m_Address: Toaster_01
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 545df04b98898a84ab333d84354b0780
+    m_Address: Bath_Mirror_04
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 57a235ff1b1f2854d90528099aa63dfd
+    m_Address: Kitchen_F_09
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 58e0a1298ff5afa4e85e50b1d13b2671
+    m_Address: Scarf
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5ac79ee0c77cc2d458e2f578ac3c4adc
+    m_Address: Chair_PC_01
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5f39a93eb961e9b419e357664099cae9
+    m_Address: Fridge_07
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6226daf275fd28040984860e8205158a
+    m_Address: FoldingPaintingFrame
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 627b783dd756fb5408557fd8b5c912b6
+    m_Address: Bookself_Circle
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 66489d41a8d688745903cd9166f2fe9b
+    m_Address: LowTable
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6707941739831b746914c7eef78a1a9f
+    m_Address: Spices_01
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6ab7cb5fcc2640747ad006129380eed6
+    m_Address: Work_Table_02
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6d6712bc86b7297419395ad720636488
+    m_Address: FloorLamp
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6e89265ea05595546adcafa0c6d179e8
+    m_Address: Plants_13
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7bac771d744197147941c405acb5eb1a
+    m_Address: SmallCabinet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7d555cddd05bc964587c007a48d5114c
+    m_Address: Plants_17
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8292ab8a7c2203c488e9fe94fbbb2c11
+    m_Address: Plants_10
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 83767ed18a97fbe45a73a90c4b55a531
+    m_Address: Chair_PC_02
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 848b4c442316ae940b735dc84ff27879
+    m_Address: Fireplace_05
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 87359a7a2d8b57347981fe767bb4d5d2
+    m_Address: Kitchen_B_03
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 898827f04b80379449123e44a3a05282
+    m_Address: Armchair_10
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 96ae23bad4e9ec845b8b21ae420568bd
+    m_Address: Teapot_03
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 99bd6bf0519b2314598f874d66acd905
+    m_Address: Carpet_06
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9bde9d8cbf369b842b049c7f38513ccd
+    m_Address: Fridge_04
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9d9bdb658f3f1b34ba5209b3be3aa1b1
+    m_Address: DangoSet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9fbdba0a8f6777442a27c73e9136c2ff
+    m_Address: Picture_11
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a49d0c9b6d7b0b643910bfe41eb3c6f3
+    m_Address: Fridge_06
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a7859eba29d26f64385bfb22c3c40d5f
+    m_Address: Armchair_24
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a833debedec8f184a823e26a6fa91330
+    m_Address: TV_02
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ad722fea71c16ce47953b207999bd3ff
+    m_Address: BowlOfSoupSet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b18cfca57f3822344b81029a457ea61a
+    m_Address: A5_lv3
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b544fcab89dd96b47a692c0247df7063
+    m_Address: Armchair_26
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b9933f95c9c898b4bbd7e6b6c143a2ec
+    m_Address: Kitchen_mixer_02
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: baf2c8192ee314d42b37958897ce4bb4
+    m_Address: Closet_09
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bff8635a7d949a140bfaab045dba3aa9
+    m_Address: CupHolderSet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bffb319d2eb5b9a4bb94f3f89809449f
+    m_Address: Bed_18
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c115027cc08fed64389444c99389be8d
+    m_Address: Frying_pan_01
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c59f7d1efce7b1b47a05e792da54f63d
+    m_Address: KitchenHood_05
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c6f2370d463e61548a133e6bd1c6e46d
+    m_Address: HotPotSet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cad53691377cabd45a372dcc7169a0c0
+    m_Address: BellCharm
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ce64416ebf9a3d34ab8ecbd151525bcf
+    m_Address: Shower_01
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ce923cd3c8580924d804546e318dbacd
+    m_Address: Blender_01
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cf6b62bbe9b69f245aa9cf218aa26e40
+    m_Address: Plants_16
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d3f27a163d21b8d47bf4931726876c70
+    m_Address: Armchair_05
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d85e6a8008202f549b88943b57864302
+    m_Address: Wash_Basin_04
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d8f8e50edccbcd148ab7d2865c859de8
+    m_Address: Plate_01
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d9a3ab7f76bb0da4d84086348e182cac
+    m_Address: Chair_11
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dd15f5b2fbcc7124c9c220ca258d7dec
+    m_Address: Microwave_03
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e7bcf927bff6f19408c7bce438a7fab2
+    m_Address: TV_Stand_07
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e957105f4c2903b488f8bd668004065f
+    m_Address: Kitchen_Table_02
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ee9a0d66914707748b8c1bac03c3164f
+    m_Address: Coffee_Table_07
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f555b3fb46cc3f94184d81394f943931
+    m_Address: Coffee_Machine_01
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fb873069740bde940ad64672875b6cc6
+    m_Address: Pot_01
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fd98d3781c3e80f4da4453eef28a4e3d
+    m_Address: Utensils_02
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: ef117af6c527ed1488a42c0b23632371, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: c09721e1e8ed64f40a2083c8187b2548, type: 2}
+    - {fileID: 11400000, guid: 2eed47f2cf5e2fa44b71d02260742490, type: 2}

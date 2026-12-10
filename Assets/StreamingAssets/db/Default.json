@@ -1,0 +1,158 @@
+{
+  "version": "v2",
+  "title": null,
+  "floorMapFile": "SquareRoom",
+  "floors": [
+    {
+      "floorUniqueId": "a71f0c46-cb15-4aac-bde9-7d3d84a82135",
+      "sceneObjects": [
+        {
+          "prefabName": "SmallCabinet",
+          "materialVariantName": null,
+          "colorVariant": {
+            "r": 0.0,
+            "g": 0.0,
+            "b": 0.0,
+            "a": 0.0,
+            "grayscale": 0.0,
+            "maxColorComponent": 0.0
+          },
+          "position": {
+            "x": 0.108404875,
+            "y": 0.00428983569,
+            "z": 3.0,
+            "normalized": {
+              "x": 0.0361113548,
+              "y": 0.00142901111,
+              "z": 0.999346733,
+              "magnitude": 1.0,
+              "sqrMagnitude": 0.99999994
+            },
+            "magnitude": 3.001961,
+            "sqrMagnitude": 9.01177
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 180.0,
+            "z": 0.0,
+            "normalized": {
+              "x": 0.0,
+              "y": 1.0,
+              "z": 0.0,
+              "magnitude": 1.0,
+              "sqrMagnitude": 1.0
+            },
+            "magnitude": 180.0,
+            "sqrMagnitude": 32400.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0,
+            "normalized": {
+              "x": 0.577350259,
+              "y": 0.577350259,
+              "z": 0.577350259,
+              "magnitude": 1.0,
+              "sqrMagnitude": 0.99999994
+            },
+            "magnitude": 1.73205078,
+            "sqrMagnitude": 3.0
+          }
+        },
+        {
+          "prefabName": "Plants_23",
+          "materialVariantName": null,
+          "colorVariant": {
+            "r": 0.0,
+            "g": 0.0,
+            "b": 0.0,
+            "a": 0.0,
+            "grayscale": 0.0,
+            "maxColorComponent": 0.0
+          },
+          "position": {
+            "x": 0.181448668,
+            "y": 0.388467729,
+            "z": 2.68954563,
+            "normalized": {
+              "x": 0.06662319,
+              "y": 0.142635152,
+              "z": 0.9875306,
+              "magnitude": 1.0,
+              "sqrMagnitude": 1.00000012
+            },
+            "magnitude": 2.72350621,
+            "sqrMagnitude": 7.41748667
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 90.0,
+            "z": 0.0,
+            "normalized": {
+              "x": 0.0,
+              "y": 1.0,
+              "z": 0.0,
+              "magnitude": 1.0,
+              "sqrMagnitude": 1.0
+            },
+            "magnitude": 90.0,
+            "sqrMagnitude": 8100.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0,
+            "normalized": {
+              "x": 0.577350259,
+              "y": 0.577350259,
+              "z": 0.577350259,
+              "magnitude": 1.0,
+              "sqrMagnitude": 0.99999994
+            },
+            "magnitude": 1.73205078,
+            "sqrMagnitude": 3.0
+          }
+        }
+      ],
+      "roomSettings": [
+        {
+          "floorMapItemId": 0,
+          "wall": null,
+          "floor": null,
+          "ceiling": null,
+          "separateWallTextureSettings": [
+            {
+              "materialName": "TextureWallpaper_01",
+              "tiling": 1.0
+            },
+            {
+              "materialName": "TextureWallpaper_01",
+              "tiling": 1.0
+            }
+          ],
+          "floorTextureSetting": {
+            "materialName": "Floor 11",
+            "tiling": 1.0
+          },
+          "ceilingTextureSetting": {
+            "materialName": null,
+            "tiling": 0.0
+          }
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "exteriorWallMat": null,
+    "roofMat": null,
+    "roofTextureSetting": {
+      "materialName": null,
+      "tiling": 1.0
+    },
+    "exteriorWallTextureSetting": {
+      "materialName": null,
+      "tiling": 1.0
+    }
+  }
+}

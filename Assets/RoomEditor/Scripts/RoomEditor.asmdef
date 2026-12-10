@@ -1,0 +1,16 @@
+{
+    "name": "RoomEditor",
+    "rootNamespace": "",
+    "references": [
+        "GUID:73dd669f8535b994f8b4711f8f147c76"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

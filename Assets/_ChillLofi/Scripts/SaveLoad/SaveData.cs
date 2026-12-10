@@ -48,6 +48,11 @@ public class SaveData
 
     #region Game data
     // Add ChillLofi's own fields here.
+    public int Money;
+    /// <summary>Room editor: items per tab the player has seen, for the "new" badges.</summary>
+    public Dictionary<string, int> RoomEditorItemCount = new Dictionary<string, int>();
+    /// <summary>Garden scene: the island, its pot and the tile stack.</summary>
+    public GardenSaveData Garden = new GardenSaveData();
     #endregion
 
     #region Progress flags
@@ -83,6 +88,9 @@ public class SaveData
 
         TutorialDone ??= new List<string>();
         Triggers ??= new Dictionary<string, bool>();
+        RoomEditorItemCount ??= new Dictionary<string, int>();
+        Garden ??= new GardenSaveData();
+        Garden.Repair();
     }
 
     void Migrate(int fromVersion)

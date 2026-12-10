@@ -1,0 +1,16 @@
+﻿{
+  "folders": [
+    {
+      "folder": "Appliances",
+      "name": "Appliances"
+    },
+    {
+      "folder": "Furniture",
+      "name": "Furniture"
+    },
+    {
+      "folder": "Characters",
+      "name": "Characters"
+    }
+  ]
+}

@@ -3,7 +3,21 @@
 --- !u!78 &1
 TagManager:
   serializedVersion: 2
-  tags: []
+  tags:
+  - Outside
+  - Roof
+  - ExteriorWall
+  - Module
+  - Floor
+  - Room
+  - Wall
+  - Ceil
+  - Canvas
+  - Slot
+  - HandleSlide
+  - Bullet
+  - OppaiObj
+  - MainGroup
   layers:
   - Default
   - TransparentFX
@@ -11,6 +25,20 @@ TagManager:
   - 
   - Water
   - UI
+  - Live2DChar
+  - Character
+  - FX
+  - Floor
+  - Wall
+  - Join
+  - RoomBox
+  - Ghost
+  - Ceil
+  - Area
+  - Module
+  - ExteriorWall
+  - Roof
+  - Outside
   - 
   - 
   - 
@@ -21,22 +49,8 @@ TagManager:
   - 
   - 
   - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
+  - FurniturePreview
+  - Dice
   m_SortingLayers:
   - name: Default
     uniqueID: 0

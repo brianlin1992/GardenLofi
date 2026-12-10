@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88ad07c1562433e429cc0e174783690f, type: 3}
+  m_Name: RoomComfortConfig
+  m_EditorClassIdentifier: Assembly-CSharp::RoomComfortConfigSO
+  ApplianceComfort: 5
+  FurnitureComfort: 10
+  ItemOverrides:
+  - PrefabName: Bed_05
+    Comfort: 20
+  - PrefabName: Bed_18
+    Comfort: 20
+  - PrefabName: Couch_11
+    Comfort: 20
+  - PrefabName: Couch_12
+    Comfort: 20
+  - PrefabName: Couch_16
+    Comfort: 20
+  - PrefabName: Fireplace_05
+    Comfort: 20
+  - PrefabName: Fireplace_10
+    Comfort: 20
+  RequiredPerUnit: 10
+  MoneyPerCollect: 5000
+  CollectMinutes: 10
+  BonusChance: 0.25
+  BonusMultiplier: 3
+  CoinsPerDrop: 3
+  BarTargetRatio: 0.7
+  TestShowAllBubbles: 0
+  TestRoomSize: 0

@@ -1,0 +1,186 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1184816295643257653
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 58539853468411689}
+  - component: {fileID: 6438668742793312182}
+  - component: {fileID: 6333927546826906929}
+  - component: {fileID: 1838325134924228857}
+  - component: {fileID: 782701171044497070}
+  m_Layer: 16
+  m_Name: Flower_Poppy
+  m_TagString: Module
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &58539853468411689
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1184816295643257653}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6776895198550005136}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &6438668742793312182
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1184816295643257653}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.4677302, y: 0.2933292, z: 0.4323757}
+  m_Center: {x: 0, y: 0.1466646, z: 0}
+--- !u!114 &6333927546826906929
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1184816295643257653}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43bc887efb35ed548bbc865bb6d5fd47, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Exoa.Designer.ModuleController
+  isGhost: 0
+  snapOnGrid: 1
+  isGroundTile: 0
+  isCeilTile: 0
+  ignoreOtherModuleColliders: 0
+  initRotation: {x: 0, y: 0, z: 0}
+--- !u!114 &1838325134924228857
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1184816295643257653}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6156ae6570fe1254aa7bbc22c3972d70, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GardenItem
+  Id: Flower_Poppy
+  Kind: 7
+  DisplayName: Poppy bunch
+  Comfort: 1
+  RequiredTile: 
+  LovesNeighbours: []
+  LightRadius: 0
+  PotWeight: 0
+  Interaction: 0
+  CoinsOnTop: 0
+  GrowsInto: 
+  Cooldown: 45
+  Drops: []
+  Cell: {x: 0, y: 0}
+  Level: 0
+  Turns: 0
+  LightOn: 1
+--- !u!114 &782701171044497070
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1184816295643257653}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32cb7e9d3b2a082468081d9eaddcbdec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GardenTint
+  MaterialKey: petal
+  Color: {r: 0.95, g: 0.3, b: 0.25, a: 1}
+--- !u!1001 &6804349323772441392
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 58539853468411689}
+    m_Modifications:
+    - target: {fileID: -9195864524765288800, guid: 85d6677e7c572fc458f89dd5d1d5267b, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -9195864524765288800, guid: 85d6677e7c572fc458f89dd5d1d5267b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -9195864524765288800, guid: 85d6677e7c572fc458f89dd5d1d5267b, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -9195864524765288800, guid: 85d6677e7c572fc458f89dd5d1d5267b, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -9195864524765288800, guid: 85d6677e7c572fc458f89dd5d1d5267b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -9195864524765288800, guid: 85d6677e7c572fc458f89dd5d1d5267b, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -9195864524765288800, guid: 85d6677e7c572fc458f89dd5d1d5267b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -9195864524765288800, guid: 85d6677e7c572fc458f89dd5d1d5267b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -9195864524765288800, guid: 85d6677e7c572fc458f89dd5d1d5267b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -9195864524765288800, guid: 85d6677e7c572fc458f89dd5d1d5267b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8442206614361440979, guid: 85d6677e7c572fc458f89dd5d1d5267b, type: 3}
+      propertyPath: m_Name
+      value: Model
+      objectReference: {fileID: 0}
+    - target: {fileID: 8442206614361440979, guid: 85d6677e7c572fc458f89dd5d1d5267b, type: 3}
+      propertyPath: m_Layer
+      value: 16
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: -9137962142385034750, guid: 85d6677e7c572fc458f89dd5d1d5267b, type: 3}
+--- !u!4 &6776895198550005136 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -9195864524765288800, guid: 85d6677e7c572fc458f89dd5d1d5267b, type: 3}
+  m_PrefabInstance: {fileID: 6804349323772441392}
+  m_PrefabAsset: {fileID: 0}
