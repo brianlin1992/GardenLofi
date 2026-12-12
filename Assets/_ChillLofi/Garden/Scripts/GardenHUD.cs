@@ -24,6 +24,8 @@ public class GardenHUD : MonoBehaviour
     Font font;
     RectTransform root;
     Text statsText;
+    Button hairButton;
+    Text hairLabel;
     RectTransform queueList;
     Text selectedText;
     GameObject selectedCard;
@@ -161,6 +163,15 @@ public class GardenHUD : MonoBehaviour
         var cheat = MakeButton(root, "Cheat", "Cheat: skip to 5s left", new Vector2(1, 1), new Vector2(-368, -24), new Vector2(270, 52));
         cheat.GetComponent<Image>().color = new Color(0.55f, 0.2f, 0.2f, 0.92f);
         cheat.onClick.AddListener(() => Designer.FastForwardToNext());
+        hairButton = MakeButton(root, "CycleHair", "Hair", Vector2.one, new Vector2(-24, -88), new Vector2(180, 52));
+        hairLabel = hairButton.GetComponentInChildren<Text>();
+        hairButton.onClick.AddListener(() =>
+        {
+            var mascot = MascotController.Instance;
+            if (mascot != null) mascot.CycleHair();
+            RefreshHairButton();
+        });
+        RefreshHairButton();
 
         // Mystery box, under the stats
         var boxRt = MakePanel(root, "MysteryBox", new Vector2(0, 1), new Vector2(24, -156), new Vector2(340, 92));
@@ -512,11 +523,27 @@ public class GardenHUD : MonoBehaviour
     const float TextRefresh = 0.25f;
     float nextTextRefresh;
 
+    void RefreshHairButton()
+    {
+        var mascot = MascotController.Instance;
+        hairButton.interactable = mascot != null && mascot.isActiveAndEnabled && mascot.CanCycleHair;
+        hairLabel.text = !hairButton.interactable ? "Hair" : mascot.CurrentHair switch
+        {
+            MascotController.HairStyle.Boy => "Boy hair  >",
+            MascotController.HairStyle.Girl => "Girl hair  >",
+            _ => "Bald  >"
+        };
+    }
+
     void Update()
     {
         if (Designer == null || boxText == null) return;
         bool refresh = Time.unscaledTime >= nextTextRefresh;
-        if (refresh) nextTextRefresh = Time.unscaledTime + TextRefresh;
+        if (refresh)
+        {
+            nextTextRefresh = Time.unscaledTime + TextRefresh;
+            RefreshHairButton();
+        }
         UpdateBoxWidget(refresh);
         UpdateLabels(refresh);
         // Plant cards show live stage info

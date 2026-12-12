@@ -9,7 +9,7 @@ using UnityEngine;
 /// <summary>
 /// Garden counterpart of the RoomEditor's InteriorDesigner: owns the island grid and turns pointer input
 /// into placing, moving, rotating and removing garden modules. It reuses the RoomEditor's pieces:
-/// GhostController for the drag preview, ModuleController/OutlineHandler for the selection outline,
+/// GhostController for the drag preview, ModuleController for the module setup,
 /// HDInputs/BaseTouchInput for input, and SaveLoad/SaveData for persistence.
 ///
 /// Core loop (after the trailer reference): coins appear on free tiles; clicking one feeds it to the
@@ -53,7 +53,6 @@ public class GardenDesigner : MonoBehaviour
     public Color LitTint = new Color(1.25f, 1.12f, 0.8f, 1f);
     public Color ValidColor = new Color(0.55f, 1f, 0.45f, 0.55f);
     public Color InvalidColor = new Color(1f, 0.4f, 0.35f, 0.55f);
-    public Color SelectedColor = new Color(1f, 0.82f, 0.3f, 0.6f);
 
     // ---------- events for the HUD ----------
     public event Action OnStateChanged;
@@ -99,6 +98,8 @@ public class GardenDesigner : MonoBehaviour
     GardenItem moving;
     Vector2Int movingFrom;
     readonly List<GardenItem> movingCoins = new List<GardenItem>(); // coins riding on the moved item
+    Vector3 movingPrevPos;
+    bool movingValid = true;
 
     GardenItem selected;
 
@@ -133,7 +134,6 @@ public class GardenDesigner : MonoBehaviour
     GameObject cursor;
     Material cursorMat;
     MaterialPropertyBlock mpb;
-    GameObject selectionMarker;
 
     // ============================================================
     // Lifecycle
@@ -180,8 +180,13 @@ public class GardenDesigner : MonoBehaviour
         catch (Exception e) { Debug.LogError($"[Garden] Could not show UIMainGameplayScreen: {e}"); }
     }
 
+    // GardenEvents stay muted while the save loads and for the first frames (growth catch-up), so the
+    // mascot doesn't react to everything that happened while the game was closed.
+    int mutedFrames = 3;
+
     void Start()
     {
+        GardenEvents.Muted = true;
         if (SaveSetting.Current == null) SaveLoad.LoadGameSetting();
         if (SaveData.Current == null) SaveLoad.Load(SaveLoad.SlotIndex);
         SaveLoad.OnBeforeSave += WriteSave;
@@ -198,6 +203,8 @@ public class GardenDesigner : MonoBehaviour
         RefreshWorld();
         coinTimer = CoinInterval;
         if (VisitorCount > 0) gameObject.AddComponent<GardenVisitors>().Count = VisitorCount;
+        gameObject.AddComponent<GardenAmbience>(); // birds, bees, butterflies (visual only)
+        MascotController.Spawn(this);
         ShowHud();
     }
 
@@ -206,10 +213,20 @@ public class GardenDesigner : MonoBehaviour
         if (save == null) return;
         HandleKeys();
         HandlePointer();
-        UpdateSelectionMarker();
         UpdateCoins();
         UpdateGrowth();
         UpdateMysteryBoxTimer();
+        UpdateMascotHooks();
+    }
+
+    /// <summary>Unmutes GardenEvents after startup, and tells the mascot where the player drags (she steps aside).</summary>
+    void UpdateMascotHooks()
+    {
+        if (mutedFrames > 0 && --mutedFrames == 0) GardenEvents.Muted = false;
+        bool dragging = IsBusy || (pointerDown && pointerDragged);
+        if (dragging && PointerCell(PointerPos(), false, out var pos, out var fallback))
+            GardenEvents.SetDrag(true, grid.Get(pos) != null ? CellTopWorld(pos) : fallback);
+        else GardenEvents.SetDrag(false, default);
     }
 
     // ============================================================
@@ -547,7 +564,7 @@ public class GardenDesigner : MonoBehaviour
 
     void Click(GardenItem item)
     {
-        if (item == null) { Select(null); return; }
+        if (item == null) { Select(null); GardenEvents.RaiseEmptyClick(PointerPos()); return; }
         switch (item.Kind)
         {
             case GardenItemKind.Coin:
@@ -757,7 +774,7 @@ public class GardenDesigner : MonoBehaviour
         SnapToCell(item, pos);
         LayoutCoins(to, true);
         Pop(item.transform);
-        Landed(item);
+        GardenEvents.RaisePlaced(Landed(item));
         RefreshWorld();
         MarkChanged();
         return true;
@@ -770,7 +787,7 @@ public class GardenDesigner : MonoBehaviour
 
         if (placingPrefab.IsTile)
         {
-            AddTile(pos, placingPrefab.Id, animate: true);
+            GardenEvents.RaisePlaced(AddTile(pos, placingPrefab.Id, animate: true));
             if (placingFromQueue) TakeFromQueue(placingPrefab.Id);
             // Keep placing while that tile is left in the stack
             if (placingFromQueue && QueueCount(placingPrefab.Id) <= 0) ExitPlacing();
@@ -782,6 +799,7 @@ public class GardenDesigner : MonoBehaviour
             if (item.Kind == GardenItemKind.Plant) StartPlant(item);
             item = Landed(item);
             Select(item);
+            GardenEvents.RaisePlaced(item);
         }
         RefreshWorld();
         MarkChanged();
@@ -813,8 +831,12 @@ public class GardenDesigner : MonoBehaviour
         movingCoins.AddRange(fromCell.Coins);
         fromCell.Coins.Clear();
         foreach (var c in movingCoins) { c.transform.DOKill(true); SetColliders(c, false); }
+        // Carried like a coin: the item itself follows the pointer, outlined white (red where it can't land)
         item.transform.DOKill(true);
-        ghost.UseExistingAsGhost(item.gameObject);
+        SetColliders(item, false);
+        movingPrevPos = item.transform.position;
+        movingValid = true;
+        SetOutline(item, true);
         RefreshWorld();
     }
 
@@ -824,7 +846,10 @@ public class GardenDesigner : MonoBehaviour
         moving = null;
         Vector2 screen = PointerPos();
         bool hasCell = PointerCell(screen, false, out var pos, out _);
-        ghost.DestroyGhost(); // restores the layer of the existing object
+        cursor.SetActive(false);
+        movingValid = true;
+        SetColliders(item, true);
+        SetOutline(item, selected == item);
 
         // Dropped on the chest: it goes inside
         var chest = hasCell ? ChestAt(pos, item) : null;
@@ -848,12 +873,72 @@ public class GardenDesigner : MonoBehaviour
         }
         var dest = grid.GetOrCreate(pos);
         dest.Occupant = item;
-        SnapToCell(item, pos);
+        LandItem(item, pos);
         DropMovingCoins(dest);
-        Pop(item.transform);
-        Landed(item);
+        var landed = Landed(item);
+        if (ok) GardenEvents.RaisePlaced(landed);
         RefreshWorld();
         MarkChanged();
+    }
+
+    /// <summary>Drops a carried item from where it hovers onto its cell with a small bounce, like a coin.</summary>
+    void LandItem(GardenItem item, Vector2Int pos)
+    {
+        item.Cell = pos;
+        Transform t = item.transform;
+        t.DOKill();
+        t.DOLocalMove(GardenGrid.CellToWorld(pos, 0) + Vector3.up * grid.SurfaceY(pos), 0.35f).SetEase(Ease.OutBounce).SetLink(item.gameObject);
+        t.DOLocalRotate(new Vector3(0f, item.Turns * 90f, 0f), 0.2f).SetLink(item.gameObject);
+    }
+
+    /// <summary>Carried item: snapped over the cell under the pointer, just above whatever is there, tilting with its speed.</summary>
+    void UpdateMovingDrag(Vector2 screen)
+    {
+        var item = moving;
+        Transform t = item.transform;
+        Vector3 held = PointerGround(screen, out bool hasCell, out var pos);
+        var cell = hasCell ? grid.Get(pos) : null;
+
+        float dt = Time.deltaTime;
+        Vector3 vel = (t.position - movingPrevPos) / Mathf.Max(dt, 0.0001f);
+        vel.y = 0f;
+        vel = Vector3.ClampMagnitude(vel, 8f);
+        float yaw = item.Turns * 90f;
+        Vector3 target;
+        Quaternion rot;
+        bool valid;
+        if (cell != null && cell.HasGround)
+        {
+            valid = ChestAt(pos, item) != null || CanPlace(item, pos);
+            float y = StackTopY(cell) + CoinHover + Mathf.Sin(Time.time * 5f) * 0.025f;
+            target = ModulesContainer.TransformPoint(GardenGrid.CellToWorld(pos, 0) + Vector3.up * y);
+            rot = Quaternion.Euler(vel.z * 2f, yaw, -vel.x * 2f);
+        }
+        else
+        {
+            // Off the island: free follow, and it can't land
+            valid = false;
+            target = held;
+            rot = Quaternion.Euler(vel.z * 3.5f, yaw, -vel.x * 3.5f);
+        }
+        if (valid != movingValid)
+        {
+            movingValid = valid;
+            if (!valid) t.DOPunchScale(Vector3.one * 0.12f, 0.2f, 4, 0.5f).SetLink(item.gameObject);
+        }
+        SetOutline(item, true, valid ? Color.white : OutlineInvalid);
+        movingPrevPos = t.position;
+        t.position = Vector3.Lerp(t.position, target, 1f - Mathf.Exp(-20f * dt));
+        t.rotation = Quaternion.Slerp(t.rotation, rot, 1f - Mathf.Exp(-12f * dt));
+
+        // Coins riding on it stay on its top
+        float top = TopHeight(item);
+        for (int i = 0; i < movingCoins.Count; i++)
+        {
+            Transform c = movingCoins[i].transform;
+            c.position = t.position + t.up * (top + i * CoinHeight);
+            c.rotation = t.rotation;
+        }
     }
 
     /// <summary>The coins that rode on a moved item settle on <paramref name="cell"/>.</summary>
@@ -872,8 +957,6 @@ public class GardenDesigner : MonoBehaviour
     {
         mpb = new MaterialPropertyBlock();
         cursor = MakeMarker("GardenCursor", out cursorMat);
-        selectionMarker = MakeMarker("GardenSelection", out var selMat);
-        selMat.SetColor("_BaseColor", SelectedColor);
     }
 
     GameObject MakeMarker(string name, out Material mat)
@@ -898,22 +981,11 @@ public class GardenDesigner : MonoBehaviour
         return go;
     }
 
-    // Yellow tile under the selected item; the RoomEditor outline needs the built-in renderer
-    void UpdateSelectionMarker()
-    {
-        bool show = selected != null && moving == null;
-        selectionMarker.SetActive(show);
-        if (!show) return;
-        Vector2Int pos = selected.Cell;
-        float pulse = 0.94f + Mathf.Sin(Time.time * 5f) * 0.03f;
-        selectionMarker.transform.localScale = Vector3.one * pulse * GardenGrid.CellSize;
-        selectionMarker.transform.position = GardenGrid.CellToWorld(pos, 0) + Vector3.up * (grid.SurfaceY(pos) + 0.015f);
-    }
-
     void UpdateGhostAndCursor(Vector2 screen)
     {
-        GardenItem subject = moving != null ? moving : placingPrefab;
-        if (subject == null || HDInputs.IsOverUI && moving == null)
+        if (moving != null) { UpdateMovingDrag(screen); return; }
+        GardenItem subject = placingPrefab;
+        if (subject == null || HDInputs.IsOverUI)
         {
             cursor.SetActive(false);
             if (placingPrefab != null && ghost.GhostObject != null) ghost.GhostObject.SetActive(false);
@@ -921,15 +993,10 @@ public class GardenDesigner : MonoBehaviour
         }
 
         bool hasCell = PointerCell(screen, subject.IsTile, out var pos, out var fallback);
-        bool intoChest = hasCell && moving != null && ChestAt(pos, moving) != null;
-        bool valid = hasCell && (intoChest || CanPlace(subject, pos));
+        bool valid = hasCell && CanPlace(subject, pos);
 
         Vector3 target;
-        if (hasCell)
-        {
-            float y = grid.SurfaceY(pos) + (intoChest ? 0.6f : 0f);
-            target = GardenGrid.CellToWorld(pos, 0) + Vector3.up * y;
-        }
+        if (hasCell) target = GardenGrid.CellToWorld(pos, 0) + Vector3.up * grid.SurfaceY(pos);
         else target = fallback;
 
         if (placingPrefab != null && ghost.GhostObject == null)
@@ -941,11 +1008,7 @@ public class GardenDesigner : MonoBehaviour
             g.SetActive(true);
             // Lifted a little so it reads as "held"
             g.transform.position = Vector3.Lerp(g.transform.position, target + Vector3.up * 0.15f, 1f - Mathf.Exp(-25f * Time.deltaTime));
-            int turns = moving != null ? moving.Turns : placingTurns;
-            g.transform.rotation = Quaternion.Euler(0f, turns * 90f, 0f);
-            if (moving != null)
-                for (int i = 0; i < movingCoins.Count; i++)
-                    movingCoins[i].transform.position = g.transform.position + Vector3.up * (TopHeight(moving) + i * CoinHeight);
+            g.transform.rotation = Quaternion.Euler(0f, placingTurns * 90f, 0f);
         }
 
         cursor.SetActive(hasCell);
@@ -963,17 +1026,10 @@ public class GardenDesigner : MonoBehaviour
     void Select(GardenItem item)
     {
         if (selected == item) return;
-        if (selected != null)
-        {
-            var oldOutline = selected.GetComponent<OutlineHandler>();
-            if (oldOutline != null) oldOutline.ShowOutline(false);
-        }
+        // The selected item gets the white outline; the tile under it is left alone
+        if (selected != null) SetOutline(selected, false);
         selected = item;
-        if (selected != null)
-        {
-            var outline = selected.GetComponent<OutlineHandler>();
-            if (outline != null) outline.ShowOutline(true, 0);
-        }
+        if (selected != null) SetOutline(selected, true);
         OnSelectionChanged?.Invoke(selected);
     }
 
@@ -1006,6 +1062,7 @@ public class GardenDesigner : MonoBehaviour
         }
         var item = selected;
         Select(null);
+        GardenEvents.RaiseRemoved(item);
         var cell = grid.Get(item.Cell);
         if (cell != null && cell.Occupant == item) { cell.Occupant = null; SettleCoins(cell, true); }
         item.transform.DOKill();
@@ -1024,6 +1081,7 @@ public class GardenDesigner : MonoBehaviour
         if (cell.Occupant != null) { Toast("Move what stands there first"); return; }
         var top = cell.TopTile;
         cell.Tiles.RemoveAt(cell.Tiles.Count - 1);
+        GardenEvents.RaiseRemoved(top);
         AddToQueue(top.Id, 1);
         top.transform.DOKill();
         top.transform.DOScale(Vector3.zero, 0.2f).SetEase(Ease.InBack).OnComplete(() => Destroy(top.gameObject)).SetLink(top.gameObject);
@@ -1042,10 +1100,12 @@ public class GardenDesigner : MonoBehaviour
         {
             var item = moving;
             moving = null;
-            ghost.DestroyGhost();
+            movingValid = true;
+            SetColliders(item, true);
+            SetOutline(item, false);
             var back = grid.GetOrCreate(movingFrom);
             back.Occupant = item;
-            SnapToCell(item, movingFrom);
+            LandItem(item, movingFrom);
             DropMovingCoins(back);
         }
         if (placingPrefab != null) ExitPlacing();
@@ -1061,6 +1121,7 @@ public class GardenDesigner : MonoBehaviour
 
     void Interact(GardenItem item)
     {
+        GardenEvents.RaiseToggled(item);
         Transform model = item.transform.childCount > 0 ? item.transform.GetChild(0) : item.transform;
         switch (item.Interaction)
         {
@@ -1151,6 +1212,8 @@ public class GardenDesigner : MonoBehaviour
         foreach (var col in coin.GetComponentsInChildren<Collider>()) col.enabled = false;
         save.PotCharge++;
         var pot = FindPot();
+        GardenEvents.RaiseCoinCollected(coin);
+        if (pot != null) GardenEvents.RaiseCoinFedToPot(coin);
 
         coin.transform.DOKill();
         if (pot != null)
@@ -1210,6 +1273,7 @@ public class GardenDesigner : MonoBehaviour
     {
         foreach (var p in selection) HighlightCell(p, false, Color.white);
         selection.Clear();
+        if (selected != null && selected != moving) SetOutline(selected, true); // an area outline may have covered it
     }
 
     /// <summary>Selects every ground cell in a rectangle of cells (inclusive), like Ctrl + drag.</summary>
@@ -1414,6 +1478,7 @@ public class GardenDesigner : MonoBehaviour
         MarkChanged();
         if (moved)
         {
+            GardenEvents.RaisePlaced(entries[0].Occupant != null ? entries[0].Occupant : entries[0].Tile);
             FireAction("TilePlaced");
             if (entries.Count > 1) FireAction("GroupMoved");
         }
@@ -1667,20 +1732,42 @@ public class GardenDesigner : MonoBehaviour
                 for (int i = 0; i < mats.Length; i++) mats[i] = outlineMat;
                 mr.sharedMaterials = mats;
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                // Grow around the mesh centre, a fixed width whatever the size
-                Bounds b = mf.sharedMesh.bounds;
-                float k = 1f + 0.05f / Mathf.Max(0.01f, Mathf.Min(b.extents.x, b.extents.z));
-                shell.localScale = new Vector3(k, 1f + 0.04f / Mathf.Max(0.01f, b.extents.y), k);
-                shell.localPosition = b.center - Vector3.Scale(b.center, shell.localScale);
             }
             shell.gameObject.SetActive(on);
             if (on)
             {
+                // Grow around the mesh centre by the same world-space width on every side, whatever the
+                // mesh size or scale. Recomputed each time so the setting can be tuned while playing.
+                float w = GardenDefaultSettingSO.Instance.OutlineThickness;
+                Bounds b = mf.sharedMesh.bounds;
+                Vector3 s = OutlineScale(item, mf.transform);
+                shell.localScale = new Vector3(
+                    1f + w / Mathf.Max(0.0001f, Mathf.Abs(s.x)) / Mathf.Max(0.001f, b.extents.x),
+                    1f + w / Mathf.Max(0.0001f, Mathf.Abs(s.y)) / Mathf.Max(0.001f, b.extents.y),
+                    1f + w / Mathf.Max(0.0001f, Mathf.Abs(s.z)) / Mathf.Max(0.001f, b.extents.z));
+                shell.localPosition = b.center - Vector3.Scale(b.center, shell.localScale);
                 outlineMpb.Clear();
                 outlineMpb.SetColor("_BaseColor", color);
                 shell.GetComponent<MeshRenderer>().SetPropertyBlock(outlineMpb);
             }
         }
+    }
+
+    /// <summary>
+    /// World scale of a mesh as it is when the item rests, so a squash or pop tween running at the
+    /// moment the outline turns on doesn't bake into its width.
+    /// </summary>
+    static Vector3 OutlineScale(GardenItem item, Transform mesh)
+    {
+        Vector3 itemNow = item.transform.lossyScale;
+        Vector3 meshNow = mesh.lossyScale;
+        var prefab = GardenCatalog.Get(item.Id);
+        Vector3 rest = prefab != null ? prefab.transform.localScale : item.transform.localScale;
+        if (item.transform.parent != null) rest = Vector3.Scale(rest, item.transform.parent.lossyScale);
+        return new Vector3(
+            meshNow.x / Mathf.Max(0.0001f, Mathf.Abs(itemNow.x)) * rest.x,
+            meshNow.y / Mathf.Max(0.0001f, Mathf.Abs(itemNow.y)) * rest.y,
+            meshNow.z / Mathf.Max(0.0001f, Mathf.Abs(itemNow.z)) * rest.z);
     }
 
     void BeginCoinDrag(GardenItem coin)
@@ -1829,6 +1916,7 @@ public class GardenDesigner : MonoBehaviour
         if (overPot && pot != null)
         {
             save.PotCharge++;
+            GardenEvents.RaiseCoinFedToPot(coin);
             Transform t = coin.transform;
             var seq = DOTween.Sequence().SetLink(coin.gameObject);
             seq.Append(t.DOMove(t.position + Vector3.up * 0.15f, 0.08f).SetEase(Ease.OutQuad));
@@ -1974,6 +2062,7 @@ public class GardenDesigner : MonoBehaviour
                 .OnComplete(() => Pop(item.transform));
             item.transform.DOScale(endScale, 0.6f).SetEase(Ease.OutQuad).SetLink(item.gameObject);
             Toast($"The pot made a {prefab.Title}!");
+            GardenEvents.RaisePopped(item);
 
             if (TileRefillEvery > 0 && save.PotSpawns % TileRefillEvery == 0)
             {
@@ -2131,6 +2220,7 @@ public class GardenDesigner : MonoBehaviour
                 if (o.Stage == GardenPlant.Harvestable) o.TimerEndsAt = 0;
                 plant.ShowStage(o.Stage);
                 Pop(o.transform);
+                GardenEvents.RaisePlantStageChanged(o, o.Stage);
                 Toast(o.Stage == GardenPlant.Harvestable
                     ? $"{o.Title} is ready to harvest!"
                     : $"{o.Title} is {GardenPlant.StageNames[o.Stage].ToLower()}");
@@ -2161,20 +2251,42 @@ public class GardenDesigner : MonoBehaviour
             Harvest(item);
             return;
         }
-        double now = GardenClock.Now;
-        if (now < item.WaterReadyAt)
+        if (!NeedsWater(item))
         {
             Wobble(item.transform);
-            Toast($"Still damp. Water again in {GardenClock.Format(item.WaterReadyAt - now)}");
+            Toast($"Still damp. Water again in {GardenClock.Format(item.WaterReadyAt - GardenClock.Now)}");
             return;
         }
+        WaterPlant(item, byMascot: false);
+    }
+
+    /// <summary>A growing plant whose watering cooldown is over.</summary>
+    public bool NeedsWater(GardenItem item)
+    {
+        if (item == null || item.Kind != GardenItemKind.Plant || item.Stage >= GardenPlant.Harvestable) return false;
+        return PlantOf(item) != null && GardenClock.Now >= item.WaterReadyAt;
+    }
+
+    /// <summary>
+    /// Waters a plant: takes part of the stage off its timer and starts the cooldown. Used by the player's click
+    /// and by the mascot's watering spell (MASCOT_SYSTEM.md, section 13). False when it doesn't need water.
+    /// </summary>
+    public bool WaterPlant(GardenItem item, bool byMascot)
+    {
+        if (!NeedsWater(item)) return false;
+        var plant = PlantOf(item);
+        double now = GardenClock.Now;
         float cut = plant.WaterCut * plant.StageDuration(item.Stage);
         item.TimerEndsAt -= cut;
         item.WaterReadyAt = now + plant.WaterCooldown;
         Splash(item.transform.position);
         Wobble(item.transform);
-        Toast($"Watered {item.Title}: {GardenClock.Format(cut)} faster");
+        Toast(byMascot ? $"The mage girl watered {item.Title}: {GardenClock.Format(cut)} faster"
+                       : $"Watered {item.Title}: {GardenClock.Format(cut)} faster");
+        // Her own spell isn't an event for her to react to
+        if (!byMascot) GardenEvents.RaisePlantWatered(item);
         MarkChanged(); // the next growth check moves it on if the timer passed
+        return true;
     }
 
     void Harvest(GardenItem plantItem)
@@ -2182,6 +2294,7 @@ public class GardenDesigner : MonoBehaviour
         var plant = PlantOf(plantItem);
         var cell = grid.Get(plantItem.Cell);
         if (cell == null || cell.Occupant != plantItem) return;
+        GardenEvents.RaisePlantHarvested(plantItem);
         cell.Occupant = null;
         if (selected == plantItem) Select(null);
         plantItem.transform.DOKill();
@@ -2216,6 +2329,7 @@ public class GardenDesigner : MonoBehaviour
         var plant = SpawnOccupant(plantPrefab.Id, cell.Pos, UnityEngine.Random.Range(0, 4), animate: true);
         StartPlant(plant);
         Toast($"Planted {plant.Title}. Click it to water");
+        GardenEvents.RaiseSeedPlanted(plant);
         return plant;
     }
 
@@ -2225,7 +2339,7 @@ public class GardenDesigner : MonoBehaviour
     // Runtime materials start from these Resources assets. Shader.Find alone isn't enough in a build:
     // a shader (and its transparent variant) that no built asset uses is stripped and comes back null.
     static Material unlitOpaque, unlitTransparent;
-    static Material UnlitTemplate(bool transparent)
+    public static Material UnlitTemplate(bool transparent)
     {
         if (transparent) return unlitTransparent != null ? unlitTransparent : (unlitTransparent = Resources.Load<Material>("GardenUnlitTransparent"));
         return unlitOpaque != null ? unlitOpaque : (unlitOpaque = Resources.Load<Material>("GardenUnlit"));
@@ -2314,6 +2428,7 @@ public class GardenDesigner : MonoBehaviour
     void StoreInChest(GardenItem item, GardenItem chest)
     {
         if (selected == item) Select(null);
+        GardenEvents.RaiseRemoved(item);
         var entry = chest.Stored.Find(e => e.Tile == item.Id);
         if (entry == null) chest.Stored.Add(entry = new GardenQueueSave { Tile = item.Id, Count = 0 });
         entry.Count++;
@@ -2397,6 +2512,7 @@ public class GardenDesigner : MonoBehaviour
         box.transform.localPosition = end + Vector3.up * 5f;
         box.transform.DOLocalMove(end, 0.7f).SetEase(Ease.OutBounce).SetLink(box.gameObject);
         Toast("Click the box to open it");
+        GardenEvents.RaiseBoxArrived(box);
         RefreshWorld();
         MarkChanged();
         return true;
@@ -2422,6 +2538,7 @@ public class GardenDesigner : MonoBehaviour
     void OpenBox(GardenItem box)
     {
         if (!openingBoxes.Add(box)) return;
+        GardenEvents.RaiseBoxOpened(box);
         StartCoroutine(OpenBoxRoutine(box));
     }
 

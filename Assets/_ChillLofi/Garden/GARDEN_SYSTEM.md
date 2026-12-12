@@ -32,6 +32,7 @@ Everything lives in `Assets/_ChillLofi/Garden/`. Nothing here is committed to gi
 - **Scene builder:** menu `ChillLofi/Garden/Create Garden Scene` (`Editor/GardenSceneBuilder.cs`) creates it: isometric camera, warm light, ModulesContainer and `GardenDesigner` (the HUD comes from the UIMan screen). It overwrites the scene file.
 - **Camera:** orthographic isometric, Pitch 35, Yaw 45, Distance 30, Zoom 4 (`GardenCamera`).
 - **Components added by `GardenDesigner.Awake`:** `GardenPerformance`, `GardenBaker`, and `GardenVisitors` (when `VisitorCount > 0`).
+- **Added in `GardenDesigner.Start`:** `GardenAmbience` (section 9), and then the mascot.
 - **HUD:** at the end of `GardenDesigner.Start` the designer calls `UIMan.Instance.ShowScreen<UIMainGameplayScreen>(designer)`. UIMan loads the prefab asynchronously the first time. When the garden is destroyed, the designer unbinds the HUD and hides the screen, because UIMan outlives the scene. The Garden scene has no HUD object of its own.
 
 ## 3. File map
@@ -39,7 +40,7 @@ Everything lives in `Assets/_ChillLofi/Garden/`. Nothing here is committed to gi
 ### Runtime (`Scripts/`)
 | File | Role |
 |---|---|
-| `GardenDesigner.cs` (~2,500 lines) | The core: grid ownership, input (place, move, rotate, remove, area select, tile drag), coins, pot, seeds and plants, watering and harvest, chest, mystery boxes, cheat, guide, splash and outline effects, save and load. Counterpart of RoomEditor's `InteriorDesigner`; reuses Exoa `GhostController`, `ModuleController`/`OutlineHandler`, `HDInputs`/`BaseTouchInput`, and `SaveLoad`/`SaveData`. |
+| `GardenDesigner.cs` (~2,500 lines) | The core: grid ownership, input (place, move, rotate, remove, area select, tile drag), coins, pot, seeds and plants, watering and harvest, chest, mystery boxes, cheat, guide, splash and outline effects, save and load. Counterpart of RoomEditor's `InteriorDesigner`; reuses Exoa `GhostController` (catalog placing preview only), `ModuleController`, `HDInputs`/`BaseTouchInput`, and `SaveLoad`/`SaveData`. |
 | `GardenGrid.cs` | Square grid. A cell is 1 m (`CellSize`); a tile is 0.5 m high; up to `MaxHeight = 3` tiles per cell, plus one thing on top. Cell (x, y) is centred on world (x, *, y). |
 | `GardenItem.cs` | Data on every prefab: `Id`, `Kind`, `Comfort`, `RequiredTile`, `LovesNeighbours`, `LightRadius`, `PotWeight`, `Interaction`, `CoinsOnTop`, seed and seed pot fields. Also the runtime state that is saved (cell, level, turns, light on, stage, timers, chest contents, mystery box contents). |
 | `GardenPlant.cs` | Growth settings: `StageSeconds` (3 timed stages), `WaterCut`, `WaterCooldown`. Stages: Seeded, Sprouting, Growing, Harvestable. |
@@ -47,11 +48,14 @@ Everything lives in `Assets/_ChillLofi/Garden/`. Nothing here is committed to gi
 | `GardenCatalog.cs` | Every prefab under `Resources/GardenModules`, looked up by id. |
 | `GardenSaveData.cs` | Plain save data inside the project's `SaveData.Garden` (`Assets/_ChillLofi/Scripts/SaveLoad/SaveData.cs`). `CurrentVersion = 2`: older saves are rebuilt with the starter island. |
 | `UIMainGameplayScreen.cs` | The UIMan screen that holds the HUD. Prefab `A1UIMan/Resources/Screens/UIMainGameplayScreen` (a full-screen rect with CanvasGroup, `GardenHUD` and this script), made by menu `ChillLofi/Garden/Build Main Gameplay Screen`. `OnShow(designer)` calls `GardenHUD.Bind`; `OnHide` calls `Unbind`. `UIMainGameplayScreen.Current` is the loaded instance. |
+| `GardenDefaultSettingSO.cs` | Inspector-tuned garden settings, loaded from `Resources/GardenDefaultSetting.asset`. `OutlineThickness` is the world-space width of the white/red outline shown on dragged, hovered and selected items (coins included); it is re-applied each time an outline turns on, so it can be tuned in Play mode. |
 | `GardenHUD.cs` | The HUD, built in code as children of the screen (no canvas of its own; UIMan's overlay canvas, reference 1920x1080 matched by height, scales it, and UIMan dialogs draw above it): stats (comfort, pot coins), tile stack, catalog bar (demo: free to place), selected item card, toasts, guide, controls hint, mystery box button, cheat and Timers buttons. Panels are built on the first `Bind`; later binds only re-subscribe to the designer's events. |
 | `UIGardenTimersDialog.cs` | UIMan dialog listing every countdown. Prefab `A1UIMan/Resources/Dialogs/UIGardenTimersDialog`, made by menu `ChillLofi/Garden/Build Timers Dialog`. |
 | `GardenThumbnails.cs` | Renders the HUD icons once, with a temporary camera far below the island. |
 | `GardenTint.cs` | Recolours "petal" submeshes, so one flower model serves every species. |
 | `GardenVisitor.cs` / `GardenVisitors.cs` | Flame fairies that hop between free cells and give a coin when clicked. |
+| `Ambience/GardenAmbience.cs` | Ambient birds, bees and butterflies (visual only). See section 9. |
+| `Ambience/GardenAnchors.cs` | Names and lookup of the anchors on item prefabs that critters use. |
 | `GardenBaker.cs` | The billboard system (section 5). |
 | `GardenPerformance.cs` | Frame-rate caps, pipeline swap, cameras and physics turned off, build diagnostics (section 6). |
 
@@ -59,7 +63,7 @@ Everything lives in `Assets/_ChillLofi/Garden/`. Nothing here is committed to gi
 | File | Role |
 |---|---|
 | `FormaGlbImporter.cs` | Scripted importer for `.formaglb` (Forma's binary glTF, renamed so it doesn't clash with other glTF packages). Bakes all nodes into one mesh with one submesh per material, using URP Lit; no textures. |
-| `GardenPrefabBuilder.cs` | Menu `ChillLofi/Garden/Build Module Prefabs`. Turns `Models/*.formaglb` into prefabs under `Resources/GardenModules/{Core,Items,Plants,Tiles}` from the `Specs` table and the `Flowers` species list. It rebuilds prefabs in place, so it's safe to run again. |
+| `GardenPrefabBuilder.cs` | Menu `ChillLofi/Garden/Build Module Prefabs`. Turns `Models/*.formaglb` into prefabs under `Resources/GardenModules/{Core,Items,Plants,Tiles}` from the `Specs` table and the `Flowers` species list. It also adds the critter anchors (its `Anchors` table) and builds the critter prefabs. It rebuilds prefabs in place, so it's safe to run again. |
 | `GardenSceneBuilder.cs` | Creates the scene (see above). |
 | `GardenDialogBuilder.cs` | Builds the Timers dialog prefab and the `UIMainGameplayScreen` prefab. |
 | `GardenBakerMenu.cs` | Menu toggle `ChillLofi/Garden/Scene View Shows Billboards`. |
@@ -68,6 +72,7 @@ Everything lives in `Assets/_ChillLofi/Garden/`. Nothing here is committed to gi
 - `Models/`: about 40 Forma models (`.formaglb`), made with the Forma MCP.
 - `Resources/GardenModules/`: the generated prefabs (Core: Coin, GeneratorPot, ItemChest, MysteryBox, SeedPot; Items: 19 decorations; Plants: Seed_, Plant_ and Flower_ for Daisy, Poppy and Bluebell; Tiles: Grass, Sand, Soil, Stone, Water, Wood).
 - `Resources/GardenVisitors/Fairy.prefab`.
+- `Resources/GardenAmbience/{Bird,Bee,Butterfly}.prefab`: critters made from `Models/{Bird,Bee,Butterfly}_{Body,Wing}.formaglb`.
 - `Resources/GardenImpostor.shader`, `GardenImpostorDepth.shader`: billboard shaders.
 - `Resources/GardenRenderPipeline.asset`, `GardenRenderer.asset`: the lean Garden pipeline (used in the editor only).
 - `Resources/GardenUnlit.mat`, `GardenUnlitTransparent.mat`: templates for runtime Unlit materials.
@@ -76,6 +81,7 @@ Everything lives in `Assets/_ChillLofi/Garden/`. Nothing here is committed to gi
 
 1. **Coins** appear on free tiles (`CoinInterval` 5 s, at most `MaxCoinsOnBoard` 3). Fairies also give coins when clicked. Coins can be dragged and stacked on flat-topped items (`CoinsOnTop`).
 2. **Coins feed the magic pot** (`GeneratorPot`), which pops out a random item, weighted by `PotWeight`, onto the nearest free tile. Every `TileRefillEvery` items it also adds `TileRefillAmount` tiles to the **tile stack**.
+   Every other item (all but tiles) is dragged the same way as a coin: it floats over the cell under the pointer just above what is there, tilts with its speed, and is outlined white where it may land and red where it may not; it bounces down on release, or back to where it came from. Only coins stand up over the pot. A selected item is outlined white; the tile under it is not highlighted.
 3. **Tiles** from the stack are placed to grow the island. Tiles can be dragged; Ctrl + drag selects an area to move.
 4. **Comfort** sums the items' `Comfort`, plus `LovesNeighbours` bonuses, plus 1 for each item on a lit cell. Light sources (`LightRadius`) warm the tint of nearby tiles.
 5. **Seeds:** the seed pot makes a seed packet every `Cooldown` seconds. Drag it onto soil to plant. Plants grow through their stages; clicking waters them (cuts the current stage by `WaterCut`, then waits `WaterCooldown`). Harvest when in bloom to get a flower bunch (Produce).
@@ -154,3 +160,45 @@ The view is orthographic, so a picture taken from the camera's exact angle match
   - Remove unused packages (Exoa HomeDesigner, Mirror, …) to cut load time.
   - Fewer real-time point lights for lanterns.
   - Split frequently-updating HUD text onto its own canvas.
+
+## 9. Ambient critters (`GardenAmbience`)
+
+Birds, bees and butterflies that make the island feel alive. They are visual only: no gameplay, no saving, no clicks.
+
+### Anchors on item prefabs
+These are empty child GameObjects that tell critters where to go. `GardenPrefabBuilder` adds them from its `Anchors` table.
+
+| Anchor | Used by | On |
+|---|---|---|
+| `Anchor_BirdLanding` | A bird perches here | The pine's tip, the round tree, lanterns, the scarecrow's arms, the fence, the bench's backrest, rock, stump, crate, bucket, sundial, weathervane, tent, mushrooms, the beehive's roof |
+| `Anchor_Flower` | Bees and butterflies visit here | Plants (only under the Growing and Harvestable stage models, so young plants are skipped), cut flower bunches, the lavender pot, the berry bush, the cactus pot |
+| `Anchor_BeeHome` | Bees live here | The beehive's front, at 40% of its height |
+
+- **Placement:** each anchor is placed on the model's real surface. The builder casts a ray down onto the mesh, or for `Front` anchors in from the front, at a spot given as a fraction of the model's bounds.
+- **Adding one:** add a line to `Anchors` and rebuild. You can also add a child named like this to any prefab by hand, but a rebuild overwrites builder-owned prefabs.
+- **Skipped anchors:** inactive ones (an anchor under a hidden plant stage) and anchors whose item is selected or being moved are skipped.
+
+### Behaviour
+- **Birds** (at most 2, one every 12–35 s):
+  - **Arrival:** a bird flies in on a curve from off the island and lands on a free perch. 30% of birds land on a free grass cell instead.
+  - **While perched:** it pecks, turns with a little hop, looks around and ruffles its wings.
+  - **Leaving:** after 15–45 s it flies off. It leaves early when:
+    - the player drags within 1.6 cells;
+    - the mascot walks within about 0.8 cells;
+    - its item is picked up or removed;
+    - night falls.
+- **Bees:**
+  - **With a hive:** 2 bees per beehive (at most 4). Each pops out of `Anchor_BeeHome`, buzzes with a wobble from flower to flower (hovering, or landing 40% of the time), then flies back in and rests 6–15 s.
+  - **With no hive:** a wild bee comes for the flowers every 20–45 s and leaves afterwards.
+  - **Flower choice:** a bee never revisits the flower it just left.
+- **Butterflies** (2 when there are flowers, else 1, one every 8–25 s):
+  - **Colour:** each gets a random pastel wing colour, set with a `MaterialPropertyBlock` on the `bf_wing` material.
+  - **Movement:** it flutters, bobbing on each flap and meandering, to a different flower. It rests there 4–10 s with its wings slowly opening and closing, or wanders over the island.
+  - **Leaving:** it leaves after 45–120 s.
+- **Night** (19:00–06:00, same as the mascot): no new critters arrive, birds and butterflies leave, and bees go home.
+- **Tuning:** the fields on the `GardenAmbience` component, which `GardenDesigner` adds at runtime. Defaults are set in code: counts, intervals, stay times, scales (bird 1.25, bee and butterfly 2.0), butterfly colours and night hours.
+- **Rendering:**
+  - Critters sit on the Ignore Raycast layer, so they never block picking.
+  - Birds cast shadows; bees and butterflies don't.
+  - Billboard bakes skip them (the baker only draws the item it bakes).
+

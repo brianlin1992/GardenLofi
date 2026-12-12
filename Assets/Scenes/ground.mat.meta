@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: e766a7c648d20d641a09a9bdc2b7d842
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 170910
+  packageName: D&D Heroes Set - Proto Series
+  packageVersion: 1.0
+  assetPath: Assets/Scenes/ground.mat
+  uploadId: 373403

@@ -160,7 +160,11 @@ public class GardenVisitor : MonoBehaviour
         seq.Join(body.DOLocalRotate(new Vector3(0f, 360f, 0f), 0.4f, RotateMode.LocalAxisAdd));
         seq.InsertCallback(0.3f, () =>
         {
-            if (designer.GiveCoin(body.position + Vector3.up * 0.45f, Cell)) readyAt = Time.time + Cooldown;
+            if (designer.GiveCoin(body.position + Vector3.up * 0.45f, Cell))
+            {
+                readyAt = Time.time + Cooldown;
+                GardenEvents.RaiseVisitorClicked(body.position);
+            }
             else designer.ShowToast("No room for a coin");
         });
         seq.OnComplete(() => { busy = false; idleUntil = Time.time + 1f; });

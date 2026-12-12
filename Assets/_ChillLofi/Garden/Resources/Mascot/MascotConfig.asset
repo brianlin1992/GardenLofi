@@ -1,0 +1,354 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a1d3836cd4e1164a97fff9195942d49, type: 3}
+  m_Name: MascotConfig
+  m_EditorClassIdentifier: Assembly-CSharp::MascotConfig
+  WalkSpeed: 0.6
+  RunSpeed: 1
+  WalkClipSpeed: 0
+  TurnTime: 0.2
+  HopTime: 0.5
+  HopHeight: 0.3
+  TeleportBeyondCells: 12
+  MaxPathVisits: 400
+  TeleportTime: 0.6
+  SitHipHeight: 0.25
+  SitDelay: 0.1
+  SitLerpDuration: 0.35
+  BrainHz: 2
+  IdleBetween: {x: 3, y: 7}
+  IdleVariationEvery: {x: 6, y: 15}
+  MakeWayRadius: 2
+  MakeWayDistance: 3
+  NoveltyRecentSeconds: 300
+  NoveltyRecentMultiplier: 0.2
+  NoveltyOlderSeconds: 900
+  NoveltyOlderMultiplier: 0.6
+  DistanceFalloffCells: 8
+  PickAmongTop: 5
+  ReactionGap: 8
+  Reactions:
+  - Event: PotItem
+    Clips:
+    - React_Surprised
+    - React_Clap
+    AltClips: []
+    Cooldown: 20
+    MaxCells: 6
+    OnScreen: 1
+    DuringFocus: 0
+    IgnoresGap: 0
+  - Event: RareItem
+    Clips:
+    - React_Cheer
+    AltClips: []
+    Cooldown: 0
+    MaxCells: 0
+    OnScreen: 0
+    DuringFocus: 1
+    IgnoresGap: 0
+  - Event: Harvest
+    Clips:
+    - React_Clap
+    AltClips:
+    - React_Cheer
+    Cooldown: 30
+    MaxCells: 0
+    OnScreen: 1
+    DuringFocus: 1
+    IgnoresGap: 0
+  - Event: Harvestable
+    Clips:
+    - React_Point
+    AltClips: []
+    Cooldown: 60
+    MaxCells: 0
+    OnScreen: 1
+    DuringFocus: 0
+    IgnoresGap: 0
+  - Event: SeedPlanted
+    Clips:
+    - React_Nod
+    AltClips: []
+    Cooldown: 45
+    MaxCells: 5
+    OnScreen: 0
+    DuringFocus: 0
+    IgnoresGap: 0
+  - Event: Watered
+    Clips:
+    - React_WandFlick
+    AltClips: []
+    Cooldown: 30
+    MaxCells: 5
+    OnScreen: 0
+    DuringFocus: 0
+    IgnoresGap: 0
+  - Event: BoxArrived
+    Clips: []
+    AltClips: []
+    Cooldown: 60
+    MaxCells: 0
+    OnScreen: 0
+    DuringFocus: 0
+    IgnoresGap: 0
+  - Event: BoxOpened
+    Clips:
+    - React_Surprised
+    - React_Giggle
+    AltClips: []
+    Cooldown: 30
+    MaxCells: 0
+    OnScreen: 1
+    DuringFocus: 0
+    IgnoresGap: 0
+  - Event: Visitor
+    Clips:
+    - React_Wave
+    AltClips: []
+    Cooldown: 60
+    MaxCells: 4
+    OnScreen: 0
+    DuringFocus: 0
+    IgnoresGap: 0
+  - Event: Placed
+    Clips:
+    - React_Nod
+    AltClips: []
+    Cooldown: 40
+    MaxCells: 3
+    OnScreen: 0
+    DuringFocus: 0
+    IgnoresGap: 0
+  - Event: SessionDone
+    Clips:
+    - React_Celebrate
+    AltClips: []
+    Cooldown: 0
+    MaxCells: 0
+    OnScreen: 0
+    DuringFocus: 1
+    IgnoresGap: 1
+  - Event: BreakStart
+    Clips:
+    - React_Wave
+    AltClips: []
+    Cooldown: 0
+    MaxCells: 0
+    OnScreen: 0
+    DuringFocus: 0
+    IgnoresGap: 1
+  - Event: Clicked
+    Clips:
+    - React_Giggle
+    AltClips: []
+    Cooldown: 3
+    MaxCells: 0
+    OnScreen: 0
+    DuringFocus: 0
+    IgnoresGap: 1
+  - Event: Oops
+    Clips:
+    - React_Oops
+    AltClips: []
+    Cooldown: 0
+    MaxCells: 0
+    OnScreen: 0
+    DuringFocus: 0
+    IgnoresGap: 1
+  PoiCooldown: 180
+  PoiGlanceAfter: 6
+  PoiDuration: 8
+  SleepyAfter: 600
+  NightStartsHour: 19
+  NightEndsHour: 6
+  FocusActivityDuration: {x: 60, y: 180}
+  MusicTapChance: 0.25
+  Activities:
+  - Id: SitRead
+    Weight: 2
+    Focus: 3
+    Break: 1
+    Night: 1.5
+    Day: 1
+    Duration: {x: 40, y: 90}
+  - Id: SitTea
+    Weight: 1.5
+    Focus: 0.3
+    Break: 2
+    Night: 0.5
+    Day: 1
+    Duration: {x: 30, y: 60}
+  - Id: Nap
+    Weight: 1
+    Focus: 0
+    Break: 0.5
+    Night: 3
+    Day: 0.1
+    Duration: {x: 40, y: 90}
+  - Id: SitOnTop
+    Weight: 1
+    Focus: 1.5
+    Break: 1
+    Night: 1
+    Day: 1
+    Duration: {x: 25, y: 60}
+  - Id: WarmHands
+    Weight: 1
+    Focus: 1
+    Break: 1
+    Night: 2
+    Day: 0.5
+    Duration: {x: 20, y: 45}
+  - Id: SitByFire
+    Weight: 1
+    Focus: 1.5
+    Break: 1
+    Night: 2.5
+    Day: 0.3
+    Duration: {x: 30, y: 80}
+  - Id: ReadByLight
+    Weight: 1.5
+    Focus: 2
+    Break: 1
+    Night: 2
+    Day: 0
+    Duration: {x: 30, y: 70}
+  - Id: WatchBees
+    Weight: 1
+    Focus: 0.5
+    Break: 1.5
+    Night: 0.2
+    Day: 1
+    Duration: {x: 15, y: 35}
+  - Id: PatScarecrow
+    Weight: 0.7
+    Focus: 0.2
+    Break: 1.5
+    Night: 0.5
+    Day: 1
+    Duration: {x: 6, y: 10}
+  - Id: LookUp
+    Weight: 0.7
+    Focus: 0.5
+    Break: 1
+    Night: 1
+    Day: 1
+    Duration: {x: 10, y: 25}
+  - Id: CheckSundial
+    Weight: 0.7
+    Focus: 0.5
+    Break: 1
+    Night: 0.1
+    Day: 1
+    Duration: {x: 8, y: 15}
+  - Id: LeanOnTree
+    Weight: 1
+    Focus: 1
+    Break: 1
+    Night: 0.7
+    Day: 1
+    Duration: {x: 20, y: 50}
+  - Id: NapUnderTree
+    Weight: 0.8
+    Focus: 0
+    Break: 0.7
+    Night: 2.5
+    Day: 0.3
+    Duration: {x: 40, y: 90}
+  - Id: CrouchInspect
+    Weight: 0.8
+    Focus: 0.7
+    Break: 1.2
+    Night: 0.5
+    Day: 1
+    Duration: {x: 10, y: 25}
+  - Id: NapInTent
+    Weight: 1.2
+    Focus: 0
+    Break: 0.3
+    Night: 3
+    Day: 0
+    Duration: {x: 60, y: 120}
+  - Id: LookAtWater
+    Weight: 0.8
+    Focus: 1
+    Break: 1
+    Night: 0.8
+    Day: 1
+    Duration: {x: 12, y: 30}
+  - Id: SkipStone
+    Weight: 0.6
+    Focus: 0.2
+    Break: 1.5
+    Night: 0.3
+    Day: 1
+    Duration: {x: 8, y: 14}
+  - Id: AdmirePlant
+    Weight: 1.2
+    Focus: 1
+    Break: 1.2
+    Night: 0.6
+    Day: 1
+    Duration: {x: 10, y: 25}
+  - Id: WaterPlant
+    Weight: 6
+    Focus: 1
+    Break: 1.2
+    Night: 0.7
+    Day: 1
+    Duration: {x: 3, y: 4}
+  - Id: StirPot
+    Weight: 0.8
+    Focus: 0.8
+    Break: 1
+    Night: 1
+    Day: 1
+    Duration: {x: 12, y: 30}
+  - Id: PracticeSpell
+    Weight: 1
+    Focus: 0.5
+    Break: 1.5
+    Night: 1
+    Day: 1
+    Duration: {x: 15, y: 35}
+  - Id: Sweep
+    Weight: 0.7
+    Focus: 0.8
+    Break: 1
+    Night: 0.5
+    Day: 1
+    Duration: {x: 15, y: 30}
+  - Id: Journal
+    Weight: 0.8
+    Focus: 2
+    Break: 0.8
+    Night: 1
+    Day: 1
+    Duration: {x: 30, y: 70}
+  - Id: Stretch
+    Weight: 0.5
+    Focus: 0.3
+    Break: 1.5
+    Night: 0.5
+    Day: 1
+    Duration: {x: 8, y: 14}
+  - Id: LookAtSky
+    Weight: 0.6
+    Focus: 0.5
+    Break: 1
+    Night: 2
+    Day: 1
+    Duration: {x: 10, y: 25}
+  FadedAlpha: 0.35
+  FadeChecksPerSecond: 4
+  LogDecisions: 1

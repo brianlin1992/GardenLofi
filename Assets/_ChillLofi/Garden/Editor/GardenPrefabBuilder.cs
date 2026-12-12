@@ -140,6 +140,7 @@ public static class GardenPrefabBuilder
             else missing.Add(spec.Id);
         }
         if (!BuildFairy()) missing.Add("Fairy");
+        foreach (var c in Critters) if (!BuildCritter(c)) missing.Add(c.Name);
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         Debug.Log($"[Garden] Built {built} module prefabs in {PrefabRoot}" + (missing.Count > 0 ? $"; missing models: {string.Join(", ", missing)}" : ""));
@@ -228,6 +229,8 @@ public static class GardenPrefabBuilder
             if (spec.Tint.a > 0f)
                 root.AddComponent<GardenTint>().Color = spec.Tint;
 
+            AddAnchors(spec, root, stages);
+
             if (spec.Light > 0f)
             {
                 var lightGo = new GameObject("Light");
@@ -284,6 +287,189 @@ public static class GardenPrefabBuilder
             root.AddComponent<GardenVisitor>();
             SetLayer(root, 2); // Ignore Raycast: fairies never block module picks (the designer raycasts them on their own)
             PrefabUtility.SaveAsPrefabAsset(root, $"{folder}/Fairy.prefab");
+            return true;
+        }
+        finally
+        {
+            Object.DestroyImmediate(root);
+        }
+    }
+
+    // ============================================================
+    // Ambient anchors (GardenAmbience): where birds land, where bees and butterflies visit, where bees live
+    // ============================================================
+
+    enum AnchorPlace { Top, Front }
+
+    struct AnchorDef
+    {
+        public string Name;
+        /// <summary>Across the model's bounds, -0.5..0.5 (x right, z forward).</summary>
+        public float X, Z;
+        /// <summary>Front only: height as a part of the model's height.</summary>
+        public float Height;
+        public AnchorPlace Place;
+        public AnchorDef(string name, float x, float z) { Name = name; X = x; Z = z; Height = 0f; Place = AnchorPlace.Top; }
+    }
+
+    static AnchorDef Bird(float x = 0f, float z = 0f) => new AnchorDef(GardenAnchors.BirdLanding, x, z);
+    static AnchorDef Flower(float x = 0f, float z = 0f) => new AnchorDef(GardenAnchors.Flower, x, z);
+
+    /// <summary>
+    /// Anchors per item id. Top anchors sit on the model's real surface (a ray cast down onto the mesh at that spot),
+    /// so a bird lands on the bench's backrest, a tree's branch or a scarecrow's arm rather than in the air.
+    /// </summary>
+    static readonly Dictionary<string, AnchorDef[]> Anchors = new Dictionary<string, AnchorDef[]>
+    {
+        { "PineTree", new[] { Bird() } },   // the tip: its sloped sides would bury a bird in the needles
+        { "RoundTree", new[] { Bird(0f, 0f), Bird(0.26f, -0.1f) } },
+        { "Lantern", new[] { Bird() } },
+        { "StoneLantern", new[] { Bird() } },
+        { "Scarecrow", new[] { Bird(0.42f, 0f), Bird(-0.42f, 0f) } },
+        { "Fence", new[] { Bird(0.45f, 0f), Bird(-0.45f, 0f) } },
+        { "Bench", new[] { Bird(0.35f, 0.42f), Bird(-0.35f, 0.42f) } },   // the backrest is on +Z
+        { "Rock", new[] { Bird() } },
+        { "Stump", new[] { Bird() } },
+        { "Crate", new[] { Bird(0.2f, 0f) } },
+        { "Bucket", new[] { Bird(0.38f, 0f) } },
+        { "Sundial", new[] { Bird(0.3f, 0f) } },
+        { "Weathervane", new[] { Bird() } },
+        { "Tent", new[] { Bird() } },
+        { "Mushrooms", new[] { Bird() } },
+        { "Beehive", new[] { Bird(), new AnchorDef(GardenAnchors.BeeHome, 0f, -0.5f) { Height = 0.4f, Place = AnchorPlace.Front } } },
+        { "LavenderPot", new[] { Flower(0f, 0f), Flower(0.18f, 0.1f) } },
+        { "Bush", new[] { Flower(0f, 0f), Flower(0.22f, -0.15f) } },
+        { "CactusPot", new[] { Flower() } },
+    };
+
+    static void AddAnchors(Spec spec, GameObject root, List<GameObject> stages)
+    {
+        // Flowers: grown stages only (anchors under inactive stages are inactive, so bees skip young plants)
+        if (spec.Kind == GardenItemKind.Plant)
+        {
+            for (int i = GardenPlant.Growing; i < stages.Count; i++) AddAnchor(stages[i], stages[i], Flower());
+            return;
+        }
+        if (spec.Kind == GardenItemKind.Produce && spec.Id.StartsWith("Flower_")) { AddAnchor(root, stages[0], Flower()); return; }
+        if (!Anchors.TryGetValue(spec.Id, out var defs)) return;
+        foreach (var d in defs) AddAnchor(root, stages[0], d);
+    }
+
+    static void AddAnchor(GameObject parent, GameObject model, AnchorDef def)
+    {
+        var mf = model.GetComponentInChildren<MeshFilter>();
+        if (mf == null || mf.sharedMesh == null) return;
+        // Everything in the parent's space (the model sits at the parent's origin, unrotated)
+        var toParent = parent.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+        var b = mf.sharedMesh.bounds;
+        Vector3 min = toParent.MultiplyPoint3x4(b.min), max = toParent.MultiplyPoint3x4(b.max);
+        var lo = Vector3.Min(min, max); var hi = Vector3.Max(min, max);
+        float x = Mathf.Lerp(lo.x, hi.x, def.X + 0.5f), z = Mathf.Lerp(lo.z, hi.z, def.Z + 0.5f);
+
+        Vector3 pos;
+        if (def.Place == AnchorPlace.Front)
+        {
+            float y = Mathf.Lerp(lo.y, hi.y, def.Height);
+            // From outside the front face, toward the middle
+            Vector3 origin = new Vector3(x, y, z < (lo.z + hi.z) * 0.5f ? lo.z - 1f : hi.z + 1f);
+            Vector3 dir = new Vector3(0f, 0f, origin.z < lo.z ? 1f : -1f);
+            pos = RayMesh(mf.sharedMesh, toParent, origin, dir, out var hit) ? hit : new Vector3(x, y, z);
+        }
+        else
+        {
+            Vector3 origin = new Vector3(x, hi.y + 1f, z);
+            pos = RayMesh(mf.sharedMesh, toParent, origin, Vector3.down, out var hit) ? hit : new Vector3(x, hi.y, z);
+        }
+
+        var go = new GameObject(def.Name);
+        go.transform.SetParent(parent.transform, false);
+        go.transform.localPosition = pos;
+    }
+
+    /// <summary>Nearest hit of a ray on a mesh (Möller–Trumbore). No colliders or physics needed.</summary>
+    static bool RayMesh(Mesh mesh, Matrix4x4 toSpace, Vector3 origin, Vector3 dir, out Vector3 hit)
+    {
+        hit = default;
+        var v = mesh.vertices;
+        for (int i = 0; i < v.Length; i++) v[i] = toSpace.MultiplyPoint3x4(v[i]);
+        float best = float.MaxValue;
+        for (int s = 0; s < mesh.subMeshCount; s++)
+        {
+            var t = mesh.GetTriangles(s);
+            for (int i = 0; i + 2 < t.Length; i += 3)
+            {
+                Vector3 a = v[t[i]], e1 = v[t[i + 1]] - a, e2 = v[t[i + 2]] - a;
+                Vector3 p = Vector3.Cross(dir, e2);
+                float det = Vector3.Dot(e1, p);
+                if (Mathf.Abs(det) < 1e-9f) continue;
+                float inv = 1f / det;
+                Vector3 o = origin - a;
+                float u = Vector3.Dot(o, p) * inv;
+                if (u < 0f || u > 1f) continue;
+                Vector3 q = Vector3.Cross(o, e1);
+                float w = Vector3.Dot(dir, q) * inv;
+                if (w < 0f || u + w > 1f) continue;
+                float d = Vector3.Dot(e2, q) * inv;
+                if (d > 0f && d < best) best = d;
+            }
+        }
+        if (best == float.MaxValue) return false;
+        hit = origin + dir * best;
+        return true;
+    }
+
+    // ============================================================
+    // Critters (GardenAmbience): a body model and two flapping wings, in Resources/GardenAmbience
+    // ============================================================
+
+    struct CritterDef
+    {
+        public string Name, Body, Wing;
+        /// <summary>Left wing root (Unity space, x right); the right wing mirrors it.</summary>
+        public Vector3 WingRoot;
+    }
+
+    static readonly CritterDef[] Critters =
+    {
+        new CritterDef { Name = "Bird", Body = "Bird_Body", Wing = "Bird_Wing", WingRoot = new Vector3(0.036f, 0.09f, 0.01f) },
+        new CritterDef { Name = "Bee", Body = "Bee_Body", Wing = "Bee_Wing", WingRoot = new Vector3(0.004f, 0.044f, 0.006f) },
+        new CritterDef { Name = "Butterfly", Body = "Butterfly_Body", Wing = "Butterfly_Wing", WingRoot = new Vector3(0.003f, 0.022f, 0f) },
+    };
+
+    static bool BuildCritter(CritterDef def)
+    {
+        var body = AssetDatabase.LoadAssetAtPath<GameObject>($"{ModelsFolder}/{def.Body}.formaglb");
+        var wing = AssetDatabase.LoadAssetAtPath<GameObject>($"{ModelsFolder}/{def.Wing}.formaglb");
+        if (body == null || wing == null) return false;
+        const string folder = "Assets/_ChillLofi/Garden/Resources/" + GardenAmbience.Folder;
+        Directory.CreateDirectory(folder);
+        var root = new GameObject(def.Name);
+        try
+        {
+            // Body > (model, WingL, WingR): the critter code tilts Body and turns the wings around their roots
+            var bodyGo = new GameObject("Body");
+            bodyGo.transform.SetParent(root.transform, false);
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(body);
+            model.name = "Model";
+            model.transform.SetParent(bodyGo.transform, false);
+            for (int side = 0; side < 2; side++)
+            {
+                var pivot = new GameObject(side == 0 ? "WingL" : "WingR");
+                pivot.transform.SetParent(bodyGo.transform, false);
+                pivot.transform.localPosition = new Vector3(side == 0 ? def.WingRoot.x : -def.WingRoot.x, def.WingRoot.y, def.WingRoot.z);
+                if (side == 1) pivot.transform.localScale = new Vector3(-1f, 1f, 1f);
+                var w = (GameObject)PrefabUtility.InstantiatePrefab(wing);
+                w.name = "Model";
+                w.transform.SetParent(pivot.transform, false);
+            }
+            foreach (var r in root.GetComponentsInChildren<Renderer>())
+            {
+                // Birds cast a little shadow (it grounds them when perched); bees and butterflies are too small to bother
+                r.shadowCastingMode = def.Name == "Bird" ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+            }
+            SetLayer(root, 2); // Ignore Raycast: never in the way of picking items
+            PrefabUtility.SaveAsPrefabAsset(root, $"{folder}/{def.Name}.prefab");
             return true;
         }
         finally

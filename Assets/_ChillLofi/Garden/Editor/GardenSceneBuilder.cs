@@ -74,6 +74,8 @@ public static class GardenSceneBuilder
         designer.Cam = cam;
         // The HUD is UIMainGameplayScreen (a UIMan prefab), shown by the designer on start.
 
+        AddMascot();
+
         EditorSceneManager.SaveScene(scene, ScenePath);
         AddToBuildSettings(ScenePath);
         if (additive)
@@ -96,6 +98,23 @@ public static class GardenSceneBuilder
     {
         if (EditorApplication.isPlaying) return;
         CreateScene(additive: true);
+    }
+
+    /// <summary>
+    /// The mage girl (MASCOT_SYSTEM.md). She waits in the scene until GardenDesigner.Start has built the island,
+    /// then teleports in next to the pot. Without this instance the designer spawns her from Resources anyway.
+    /// </summary>
+    public static void AddMascot()
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_ChillLofi/Garden/Resources/Mascot/MageGirl.prefab");
+        if (prefab == null)
+        {
+            Debug.LogWarning("[Garden] No mascot prefab yet: run ChillLofi/Garden/Build Mascot Animations");
+            return;
+        }
+        var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, SceneManager.GetActiveScene());
+        go.name = "MageGirl";
+        go.transform.position = new Vector3(0f, 0.5f, 0f);
     }
 
     static void AddToBuildSettings(string path)

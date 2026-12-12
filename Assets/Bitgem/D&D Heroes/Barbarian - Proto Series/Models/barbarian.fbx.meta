@@ -1,0 +1,231 @@
+fileFormatVersion: 2
+guid: 63dc2886819c6fc4f821dc99ea3ccd1a
+ModelImporter:
+  serializedVersion: 23
+  fileIDToRecycleName:
+    100000: arms_male_barbarian
+    100002: ball_l
+    100004: ball_r
+    100006: //RootNode
+    100008: calf_l
+    100010: calf_r
+    100012: Character1_RightHand
+    100014: chest_male_barbarian
+    100016: clavicle_l
+    100018: clavicle_r
+    100020: foot_l
+    100022: foot_r
+    100024: hand_l
+    100026: head
+    100028: head_male_barbarian
+    100030: helmet
+    100032: helmet_barbarian
+    100034: index_01_l
+    100036: index_01_r
+    100038: index_02_l
+    100040: index_02_r
+    100042: index_03_l
+    100044: index_03_r
+    100046: legs_male_barbarian
+    100048: lowerarm_l
+    100050: lowerarm_r
+    100052: middle_01_l
+    100054: middle_01_r
+    100056: middle_02_l
+    100058: middle_02_r
+    100060: middle_03_l
+    100062: middle_03_r
+    100064: neck_01
+    100066: pelvis
+    100068: pelvis_male_barbarian
+    100070: pupil_left
+    100072: pupil_right
+    100074: ring_01_l
+    100076: ring_01_r
+    100078: ring_02_l
+    100080: ring_02_r
+    100082: ring_03_l
+    100084: ring_03_r
+    100086: root
+    100088: spine_01
+    100090: spine_02
+    100092: spine_03
+    100094: thigh_l
+    100096: thigh_r
+    100098: thumb_01_l
+    100100: thumb_01_r
+    100102: thumb_02_l
+    100104: thumb_02_r
+    100106: thumb_03_l
+    100108: thumb_03_r
+    100110: upperarm_l
+    100112: upperarm_r
+    400000: arms_male_barbarian
+    400002: ball_l
+    400004: ball_r
+    400006: //RootNode
+    400008: calf_l
+    400010: calf_r
+    400012: Character1_RightHand
+    400014: chest_male_barbarian
+    400016: clavicle_l
+    400018: clavicle_r
+    400020: foot_l
+    400022: foot_r
+    400024: hand_l
+    400026: head
+    400028: head_male_barbarian
+    400030: helmet
+    400032: helmet_barbarian
+    400034: index_01_l
+    400036: index_01_r
+    400038: index_02_l
+    400040: index_02_r
+    400042: index_03_l
+    400044: index_03_r
+    400046: legs_male_barbarian
+    400048: lowerarm_l
+    400050: lowerarm_r
+    400052: middle_01_l
+    400054: middle_01_r
+    400056: middle_02_l
+    400058: middle_02_r
+    400060: middle_03_l
+    400062: middle_03_r
+    400064: neck_01
+    400066: pelvis
+    400068: pelvis_male_barbarian
+    400070: pupil_left
+    400072: pupil_right
+    400074: ring_01_l
+    400076: ring_01_r
+    400078: ring_02_l
+    400080: ring_02_r
+    400082: ring_03_l
+    400084: ring_03_r
+    400086: root
+    400088: spine_01
+    400090: spine_02
+    400092: spine_03
+    400094: thigh_l
+    400096: thigh_r
+    400098: thumb_01_l
+    400100: thumb_01_r
+    400102: thumb_02_l
+    400104: thumb_02_r
+    400106: thumb_03_l
+    400108: thumb_03_r
+    400110: upperarm_l
+    400112: upperarm_r
+    2100000: barbarian_mat
+    4300000: helmet_barbarian
+    4300002: pelvis_male_barbarian
+    4300004: chest_male_barbarian
+    4300006: legs_male_barbarian
+    4300008: head_male_barbarian
+    4300010: arms_male_barbarian
+    9500000: //RootNode
+    13700000: arms_male_barbarian
+    13700002: chest_male_barbarian
+    13700004: head_male_barbarian
+    13700006: helmet_barbarian
+    13700008: legs_male_barbarian
+    13700010: pelvis_male_barbarian
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: barbarian_mat
+    second: {fileID: 2100000, guid: f1d29bf34c276ca4689ea89ca1499f8a, type: 2}
+  materials:
+    importMaterials: 1
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    motionNodeName: 
+    rigImportErrors: 
+    rigImportWarnings: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 3
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 1
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    optimizeMeshForGPU: 1
+    keepQuads: 0
+    weldVertices: 1
+    preserveHierarchy: 0
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    previousCalculatedGlobalScale: 0.01
+    hasPreviousCalculatedGlobalScale: 1
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  importAnimation: 1
+  copyAvatar: 0
+  humanDescription:
+    serializedVersion: 2
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 1
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  animationType: 3
+  humanoidOversampling: 1
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 170910
+  packageName: D&D Heroes Set - Proto Series
+  packageVersion: 1.0
+  assetPath: Assets/Bitgem/D&D Heroes/Barbarian - Proto Series/Models/barbarian.fbx
+  uploadId: 373403

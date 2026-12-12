@@ -28,6 +28,11 @@ public class SaveSetting
     public int screenWidth = 1920;
     public bool fullscreen = true;
 
+    /// <summary>Garden mascot (MASCOT_SYSTEM.md, section 10): shown, gives hints, calm mode.</summary>
+    public bool mascotOn = true;
+    public bool mascotHints = true;
+    public bool mascotCalm = false;
+
     /// <summary>Copies live values (audio volumes, language) into this setting before it is written.</summary>
     public void RefreshCurrent()
     {
